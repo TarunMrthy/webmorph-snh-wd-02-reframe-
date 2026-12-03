@@ -12,6 +12,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.exceptions import HTTPException
 
+from contact_store import contact_store, forward_contact_message
 from feedback_store import feedback_store
 from scoring_engine import WIDGET_IDS, interpret_intent, sanitize_text
 
@@ -172,16 +173,28 @@ def api_contact():
     if errors:
         return jsonify({"ok": False, "errors": errors}), 400
 
+    forwarded = forward_contact_message(name=name, email=email, message=message)
+    saved = contact_store.save_message(
+        name=name,
+        email=email,
+        message=message,
+        forwarded=forwarded,
+    )
+
     logger.info(
-        "Contact submission received | name=%s | email=%s | message_len=%d",
+        "Contact submission saved | id=%s | name=%s | email=%s | forwarded=%s",
+        saved["id"],
         name,
         email,
-        len(message),
+        forwarded,
     )
 
     return jsonify({
         "ok": True,
-        "message": "Message received. I'll get back to you within 24 hours.",
+        "id": saved["id"],
+        "stored": True,
+        "forwarded": forwarded,
+        "message": "Message sent. I'll get back to you within 24 hours.",
     }), 200
 
 

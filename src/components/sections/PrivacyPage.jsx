@@ -31,9 +31,10 @@ export default function PrivacyPage({ onNavigate }) {
             2. Contact Form Submissions
           </h2>
           <p className="text-[0.9rem] text-[var(--text-2)] leading-[1.65]">
-            Contact form submissions are validated transiently on the server and are not retained in
-            any database, file store, or third-party CRM. Operational request logs are used only for
-            abuse prevention and diagnostics.
+            Contact form submissions (name, email address, and message) are validated on the server
+            and stored privately in the site operator&apos;s inbox/message store (or forwarded via the
+            configured form-delivery provider) solely to respond to your inquiry. They are never
+            sold or shared with advertising networks.
           </p>
         </div>
 

@@ -385,9 +385,49 @@ export async function postFeedbackApi({ intent, widgetId, action }) {
   }
 }
 
+async function submitStaticFormFallback(payload) {
+  const formspreeUrl = import.meta.env.VITE_FORMSPREE_ENDPOINT?.trim();
+  const web3formsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+
+  if (formspreeUrl) {
+    const res = await fetch(formspreeUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        name: payload.name,
+        email: payload.email,
+        message: payload.message,
+        _subject: `Reframe Contact from ${payload.name}`,
+      }),
+    });
+    if (res.ok) {
+      return { ok: true, forwarded: true, stored: false, networkError: false };
+    }
+  }
+
+  if (web3formsKey) {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: web3formsKey,
+        name: payload.name,
+        email: payload.email,
+        message: payload.message,
+        subject: `Reframe Contact from ${payload.name}`,
+      }),
+    });
+    if (res.ok) {
+      return { ok: true, forwarded: true, stored: false, networkError: false };
+    }
+  }
+
+  return null;
+}
+
 export async function submitContactApi(payload) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 2500);
+  const timeoutId = setTimeout(() => controller.abort(), 4500);
 
   try {
     const res = await fetch('/api/contact', {
@@ -400,7 +440,13 @@ export async function submitContactApi(payload) {
 
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      return { ok: true, message: data.message || 'Message sent successfully.', networkError: false };
+      return {
+        ok: true,
+        stored: Boolean(data.stored),
+        forwarded: Boolean(data.forwarded),
+        message: data.message || 'Message sent successfully.',
+        networkError: false,
+      };
     }
     if (res.status === 400 && data.errors) {
       return { ok: false, errors: data.errors, networkError: false };
@@ -412,6 +458,10 @@ export async function submitContactApi(payload) {
         networkError: false,
       };
     }
+
+    const staticFallback = await submitStaticFormFallback(payload).catch(() => null);
+    if (staticFallback) return staticFallback;
+
     return {
       ok: false,
       networkError: true,
@@ -419,6 +469,9 @@ export async function submitContactApi(payload) {
     };
   } catch {
     clearTimeout(timeoutId);
+    const staticFallback = await submitStaticFormFallback(payload).catch(() => null);
+    if (staticFallback) return staticFallback;
+
     return {
       ok: false,
       networkError: true,

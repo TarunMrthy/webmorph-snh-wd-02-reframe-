@@ -1815,6 +1815,7 @@
   ];
 
   const QUERY_PREFIXES = ['what', 'how', 'why', 'when', 'which', 'who', 'is', 'are', 'show me the', 'tell me'];
+  const CONTACT_CONFIG = { formspreeUrl: '', web3formsKey: '' };
 
   const tabId = Math.random().toString(36).slice(2, 8);
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('reframe_sync') : null;
@@ -2847,24 +2848,64 @@
     document.getElementById('demo').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    const form = document.getElementById('contactForm');
     const name = document.getElementById('nameInput').value.trim();
     const email = document.getElementById('emailInput').value.trim();
     const msg = document.getElementById('msgInput').value.trim();
+    const msgErrEl = document.getElementById('msgError');
 
+    const invalidEmail = !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const invalidMsg = msg.length < 10 || msg.length > 1000;
     document.getElementById('nameError').classList.toggle('visible', !name);
-    document.getElementById('emailError').classList.toggle('visible', !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
-    document.getElementById('msgError').classList.toggle('visible', !msg);
+    document.getElementById('emailError').classList.toggle('visible', invalidEmail);
+    msgErrEl.textContent = 'Message must be between 10 and 1000 characters.';
+    msgErrEl.classList.toggle('visible', invalidMsg);
 
-    if (!name || !email || !msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!name || invalidEmail || invalidMsg) {
       showToast('Please fill in all fields correctly.', 'error');
       return;
     }
 
-    document.getElementById('formSuccess').classList.add('visible');
-    document.getElementById('contactForm').querySelectorAll('input, textarea, button').forEach(function (el) { el.disabled = true; });
-    showToast('Message sent successfully.', 'success');
+    const controls = form.querySelectorAll('input, textarea, button');
+    controls.forEach(function (el) { el.disabled = true; });
+
+    try {
+      let delivered = false;
+      if (CONTACT_CONFIG.formspreeUrl) {
+        const res = await fetch(CONTACT_CONFIG.formspreeUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name: name, email: email, message: msg })
+        });
+        delivered = res.ok;
+      } else if (CONTACT_CONFIG.web3formsKey) {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: CONTACT_CONFIG.web3formsKey, name: name, email: email, message: msg })
+        });
+        delivered = res.ok;
+      } else {
+        const endpoint = window.location.protocol === 'file:' ? 'http://127.0.0.1:5000/api/contact' : '/api/contact';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, email: email, message: msg })
+        });
+        delivered = res.ok;
+      }
+
+      if (delivered) {
+        document.getElementById('formSuccess').classList.add('visible');
+        showToast('Message sent successfully.', 'success');
+        return;
+      }
+    } catch (err) {}
+
+    controls.forEach(function (el) { el.disabled = false; });
+    showToast('Server unavailable — please email taruneswar2020@gmail.com directly.', 'error');
   }
 
   function goHome() {
