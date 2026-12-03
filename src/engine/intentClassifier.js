@@ -1,0 +1,428 @@
+export const WIDGET_IDS = ['kpi', 'failed_tx', 'revenue', 'root_cause', 'funnel', 'events'];
+
+export const INTENT_METADATA = {
+  overview: {
+    label: 'overview — showing all panels',
+    workflowSteps: [
+      { id: 'step-kpi', label: 'KPI Summary', widgetId: 'kpi' },
+      { id: 'step-tx', label: 'Failed Transactions', widgetId: 'failed_tx' },
+      { id: 'step-rev', label: 'Revenue Trend', widgetId: 'revenue' },
+      { id: 'step-funnel', label: 'User Funnel', widgetId: 'funnel' },
+    ],
+  },
+  investigate_failures: {
+    label: 'intent: investigate failures — focusing critical panels',
+    workflowSteps: [
+      { id: 'step-tx', label: 'Failed Transactions', widgetId: 'failed_tx' },
+      { id: 'step-root', label: 'Root Cause', widgetId: 'root_cause' },
+      { id: 'step-events', label: 'Event Timeline', widgetId: 'events' },
+      { id: 'step-resolve', label: 'Resolve', widgetId: 'failed_tx' },
+    ],
+  },
+  compare_revenue: {
+    label: 'intent: revenue comparison — Q3 vs Q4',
+    workflowSteps: [
+      { id: 'step-rev', label: 'Q3 vs Q4 Revenue', widgetId: 'revenue' },
+      { id: 'step-kpi', label: 'KPI Summary', widgetId: 'kpi' },
+      { id: 'step-events', label: 'Event Timeline', widgetId: 'events' },
+      { id: 'step-review', label: 'Export Brief', widgetId: 'revenue' },
+    ],
+  },
+  user_funnel: {
+    label: 'intent: user analysis — funnel + retention',
+    workflowSteps: [
+      { id: 'step-funnel', label: 'User Funnel', widgetId: 'funnel' },
+      { id: 'step-kpi', label: 'Active KPIs', widgetId: 'kpi' },
+      { id: 'step-events', label: 'Event Timeline', widgetId: 'events' },
+      { id: 'step-optimize', label: 'Optimize Drop-off', widgetId: 'funnel' },
+    ],
+  },
+};
+
+export const QUICK_INTENT_CHIPS = [
+  {
+    id: 'investigate_failures',
+    chipLabel: 'failed transactions',
+    query: "Investigate today's failed transactions",
+  },
+  {
+    id: 'compare_revenue',
+    chipLabel: 'Q3 vs Q4',
+    query: 'Compare Q3 vs Q4 revenue',
+  },
+  {
+    id: 'user_funnel',
+    chipLabel: 'user funnel',
+    query: 'Analyze user funnel drop-off',
+  },
+  {
+    id: 'overview',
+    chipLabel: 'overview',
+    query: 'Show dashboard overview',
+  },
+];
+
+const INTENT_RELEVANCE = {
+  overview: {
+    kpi: 84,
+    revenue: 70,
+    failed_tx: 66,
+    funnel: 46,
+    root_cause: 44,
+    events: 42,
+  },
+  investigate_failures: {
+    failed_tx: 84,
+    root_cause: 74,
+    events: 62,
+    kpi: 42,
+    revenue: 14,
+    funnel: 12,
+  },
+  compare_revenue: {
+    revenue: 88,
+    kpi: 72,
+    events: 40,
+    funnel: 22,
+    failed_tx: 16,
+    root_cause: 10,
+  },
+  user_funnel: {
+    funnel: 88,
+    kpi: 70,
+    events: 42,
+    revenue: 22,
+    failed_tx: 14,
+    root_cause: 10,
+  },
+};
+
+const URGENCY_BOOSTS = {
+  kpi: 8,
+  failed_tx: 14,
+  revenue: 4,
+  root_cause: 10,
+  funnel: 4,
+  events: 12,
+};
+
+const KEYWORD_WEIGHTS = {
+  investigate_failures: {
+    fail: 2.0,
+    failed: 2.5,
+    failure: 2.5,
+    failures: 2.5,
+    error: 2.0,
+    decline: 2.0,
+    declined: 2.0,
+    broken: 1.8,
+    issue: 1.5,
+    bug: 1.5,
+    payment: 1.6,
+    transaction: 1.8,
+    transactions: 2.0,
+    crash: 1.8,
+    reject: 1.8,
+    timeout: 2.0,
+    gateway: 1.6,
+    degraded: 1.8,
+    incident: 1.6,
+    'root cause': 2.4,
+  },
+  compare_revenue: {
+    compare: 2.2,
+    q3: 2.5,
+    q4: 2.5,
+    revenue: 2.5,
+    growth: 1.8,
+    vs: 1.8,
+    versus: 1.8,
+    quarter: 2.0,
+    sales: 2.0,
+    mrr: 2.0,
+    arr: 2.0,
+    mtd: 1.6,
+  },
+  user_funnel: {
+    user: 1.6,
+    users: 1.8,
+    churn: 2.4,
+    funnel: 2.6,
+    retention: 2.4,
+    signup: 2.2,
+    signups: 2.2,
+    drop: 2.0,
+    'drop-off': 2.5,
+    dropoff: 2.5,
+    conversion: 2.2,
+    activate: 1.8,
+    activated: 1.8,
+    paid: 1.6,
+    behaviour: 1.8,
+    behavior: 1.8,
+  },
+  overview: {
+    overview: 2.8,
+    summary: 2.4,
+    dashboard: 2.2,
+    all: 1.8,
+    home: 1.8,
+    reset: 2.4,
+    everything: 2.0,
+    kpi: 1.8,
+  },
+};
+
+function clamp(low, high, value) {
+  return Math.max(low, Math.min(high, value));
+}
+
+function classifyKeywords(query) {
+  const lower = (query || '').toLowerCase().trim();
+  if (!lower) return { intent: 'overview', confidence: 1.0 };
+
+  const tokens = new Set(lower.match(/[a-z0-9-]+/g) || []);
+  const scores = {};
+
+  for (const [intent, weights] of Object.entries(KEYWORD_WEIGHTS)) {
+    let score = 0;
+    for (const [phrase, weight] of Object.entries(weights)) {
+      if (phrase.includes(' ') || phrase.includes('-')) {
+        if (lower.includes(phrase)) score += weight;
+      } else if (tokens.has(phrase) || (phrase.length >= 4 && lower.includes(phrase))) {
+        score += weight;
+      }
+    }
+    scores[intent] = score;
+  }
+
+  let bestIntent = 'overview';
+  let bestScore = 0;
+  for (const [intent, score] of Object.entries(scores)) {
+    if (score > bestScore) {
+      bestScore = score;
+      bestIntent = intent;
+    }
+  }
+
+  if (bestScore <= 0) {
+    return { intent: 'overview', confidence: 0.42 };
+  }
+
+  const confidence = Math.min(0.98, Number((0.55 + bestScore * 0.09).toFixed(2)));
+  return { intent: bestIntent, confidence };
+}
+
+export function scoreAndRankWidgets(intent, focusMode = false, biases = {}) {
+  const relevanceMap = INTENT_RELEVANCE[intent] || INTENT_RELEVANCE.overview;
+  const scores = {};
+  const rankedIds = [...WIDGET_IDS];
+
+  for (const widgetId of WIDGET_IDS) {
+    const relevance = relevanceMap[widgetId];
+    const urgency = URGENCY_BOOSTS[widgetId];
+    const bias = Number(biases[widgetId] || 0);
+    const clutterPenalty = focusMode && relevance < 65 ? 18 : 0;
+    const finalScore = clamp(0, 100, relevance + urgency + bias - clutterPenalty);
+
+    scores[widgetId] = {
+      score: finalScore,
+      intent_relevance: relevance,
+      urgency_boost: urgency,
+      user_feedback_bias: bias,
+      a11y_clutter_penalty: clutterPenalty,
+    };
+  }
+
+  rankedIds.sort((a, b) => scores[b].score - scores[a].score);
+
+  const layout = {};
+
+  if (focusMode) {
+    rankedIds.forEach((wid, idx) => {
+      if (idx === 0) layout[wid] = 'primary span-2';
+      else if (idx === 1) layout[wid] = 'primary';
+      else layout[wid] = 'hidden';
+    });
+  } else if (intent === 'overview') {
+    rankedIds.forEach((wid, idx) => {
+      if (idx === 0) layout[wid] = 'primary span-2';
+      else if (idx <= 2) layout[wid] = 'primary';
+      else layout[wid] = 'secondary';
+    });
+  } else {
+    let primaryCount = 0;
+    let secondaryCount = 0;
+    rankedIds.forEach((wid, idx) => {
+      const score = scores[wid].score;
+      const bias = scores[wid].user_feedback_bias;
+
+      if (idx === 0) {
+        layout[wid] = 'primary span-2';
+        primaryCount += 1;
+      } else if (idx === 1) {
+        layout[wid] = 'primary';
+        primaryCount += 1;
+      } else if (bias < 0) {
+        layout[wid] = 'hidden';
+      } else if (primaryCount < 3 && (score >= 62 || bias > 0)) {
+        layout[wid] = 'primary';
+        primaryCount += 1;
+      } else if (secondaryCount < 2 && (score >= 34 || bias > 0)) {
+        layout[wid] = 'secondary';
+        secondaryCount += 1;
+      } else {
+        layout[wid] = 'hidden';
+      }
+    });
+  }
+
+  const visibleIds = rankedIds.filter((wid) => layout[wid] !== 'hidden');
+  const reasoning = focusMode
+    ? `Focus mode capped visible surface to top 2 widgets (${visibleIds[0]}, ${visibleIds[1]}).`
+    : `Ranked ${rankedIds[0]} highest (${scores[rankedIds[0]].score}/100) for ${intent}; showing ${visibleIds.length} of 6 widgets.`;
+
+  return { order: rankedIds, layout, scores, reasoning };
+}
+
+export function interpretIntentLocally(query, focusMode = false, biases = {}) {
+  const started = performance.now();
+  const cleaned = (query || '').trim().slice(0, 200);
+  const { intent, confidence } = classifyKeywords(cleaned);
+  const meta = INTENT_METADATA[intent] || INTENT_METADATA.overview;
+  const ranked = scoreAndRankWidgets(intent, focusMode, biases);
+  const latencyMs = Math.max(0.8, Number((performance.now() - started).toFixed(2)));
+
+  return {
+    intent,
+    label: meta.label,
+    confidence,
+    engine: 'local-fallback',
+    latencyMs,
+    workflowSteps: meta.workflowSteps,
+    layout: ranked.layout,
+    order: ranked.order,
+    scores: ranked.scores,
+    feedbackBiases: biases,
+    reasoning: ranked.reasoning,
+  };
+}
+
+function deriveOrderFromScores(scores, layout) {
+  if (scores && typeof scores === 'object') {
+    return Object.keys(scores).sort((a, b) => (scores[b]?.score || 0) - (scores[a]?.score || 0));
+  }
+  return Object.keys(layout || {});
+}
+
+export async function interpretIntentApi({
+  query,
+  focusMode = false,
+  localBiases = {},
+}) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 1500);
+
+  try {
+    const res = await fetch('/api/interpret-intent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: String(query || '').slice(0, 200), focusMode }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.intent && data.layout && data.scores) {
+        return {
+          ...data,
+          order: data.order || deriveOrderFromScores(data.scores, data.layout),
+          networkError: false,
+        };
+      }
+    }
+
+    if (res.status === 429) {
+      const fallback = interpretIntentLocally(query, focusMode, localBiases);
+      return {
+        ...fallback,
+        networkError: false,
+        rateLimited: true,
+        errorMessage: 'Rate limit exceeded. Please wait before trying again.',
+      };
+    }
+
+    const fallback = interpretIntentLocally(query, focusMode, localBiases);
+    return { ...fallback, networkError: true };
+  } catch {
+    clearTimeout(timeoutId);
+    const fallback = interpretIntentLocally(query, focusMode, localBiases);
+    return { ...fallback, networkError: true };
+  }
+}
+
+export async function postFeedbackApi({ intent, widgetId, action }) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 1200);
+
+  try {
+    const res = await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ intent, widgetId, action }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    if (res.ok) {
+      const data = await res.json();
+      return { ok: true, ...data, networkError: false };
+    }
+    return { ok: false, networkError: res.status >= 500 };
+  } catch {
+    clearTimeout(timeoutId);
+    return { ok: false, networkError: true };
+  }
+}
+
+export async function submitContactApi(payload) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
+
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      return { ok: true, message: data.message || 'Message sent successfully.', networkError: false };
+    }
+    if (res.status === 400 && data.errors) {
+      return { ok: false, errors: data.errors, networkError: false };
+    }
+    if (res.status === 429) {
+      return {
+        ok: false,
+        error: data.error || 'Rate limit exceeded. Please try again shortly.',
+        networkError: false,
+      };
+    }
+    return {
+      ok: false,
+      networkError: true,
+      error: 'Could not reach the server. Check your connection.',
+    };
+  } catch {
+    clearTimeout(timeoutId);
+    return {
+      ok: false,
+      networkError: true,
+      error: 'Could not reach the server. Check your connection.',
+    };
+  }
+}
