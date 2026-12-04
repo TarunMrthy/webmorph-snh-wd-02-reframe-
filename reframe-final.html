@@ -41,6 +41,7 @@
       --danger: #C97070;
       --warning: #C4A060;
       --success: #A8C5A0;
+      --r: 4px;
       --font-display: 'Instrument Serif', Georgia, serif;
       --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
       --font-mono: 'IBM Plex Mono', monospace;
@@ -1208,6 +1209,174 @@
     #toast.success { border-left: 2px solid var(--success); }
     #toast.error { border-left: 2px solid var(--danger); }
 
+    /* ─── WIDGET NOTEPAD, FRESHNESS & NEXT SUGGESTION ─── */
+    .widget-action-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--text-2);
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .widget-action-btn:hover { color: var(--text-1); border-color: var(--border); }
+
+    .widget-action-btn.has-note {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-dim);
+    }
+
+    :root[data-theme="light"] .widget-action-btn.has-note { color: var(--accent-ink); }
+
+    .widget-note-wrap {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease, margin-top 0.25s ease;
+    }
+
+    .widget-note-wrap.open {
+      max-height: 220px;
+      margin-top: 8px;
+    }
+
+    .note-print-label {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-2);
+      margin-bottom: 3px;
+    }
+
+    .widget-note-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-1);
+      padding: 8px 10px;
+      width: 100%;
+      min-height: 60px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .widget-note-input:focus { border-color: var(--accent-border); }
+
+    .widget-freshness {
+      margin-top: 8px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-3);
+    }
+
+    .widget.stale .widget-label,
+    .widget.stale .widget-label > span:first-child,
+    .widget-freshness.stale {
+      color: var(--warning);
+    }
+
+    .next-suggestion-strip {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-2);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      border-radius: 0 0 6px 6px;
+    }
+
+    .next-suggestion-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: inherit;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    :root[data-theme="light"] .next-suggestion-btn { color: var(--accent-ink); }
+    .next-suggestion-btn:hover { opacity: 0.82; }
+
+    /* ─── FEATURES SECTION ─── */
+    .features-section {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .features-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .features-sub {
+      color: var(--text-2);
+      font-size: 0.95rem;
+      margin-top: -32px;
+      margin-bottom: 36px;
+    }
+
+    .features-table {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: minmax(185px, 0.85fr) 1.35fr;
+      border-bottom: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .feature-row:nth-child(odd) {
+      border-right: 1px solid var(--border);
+    }
+
+    .feature-name-col {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: var(--text-1);
+      min-width: 0;
+    }
+
+    .feature-num {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    .feature-desc-col {
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      color: var(--text-2);
+      line-height: 1.5;
+      min-width: 0;
+    }
+
     /* ─── HOW IT WORKS ─── */
     .section { max-width: 1280px; margin: 0 auto; padding: 80px 24px; }
     .section-label { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-label); letter-spacing: 0.08em; margin-bottom: 16px; }
@@ -1308,6 +1477,8 @@
       .dashboard-grid.comparison-mode { grid-template-columns: 1fr; }
       .widget.span-2 { grid-column: span 1; }
       .analytics-grid { grid-template-columns: 1fr 1fr; }
+      .features-table { grid-template-columns: 1fr; }
+      .feature-row:nth-child(odd) { border-right: none; }
     }
 
     @media (max-width: 540px) {
@@ -1318,6 +1489,9 @@
       .intent-chips { display: none; }
       .shortcut-hint { display: none; }
       .analytics-grid { grid-template-columns: 1fr; }
+      .feature-row { grid-template-columns: 1fr; }
+      .feature-name-col { border-right: none; border-bottom: 1px solid var(--border-2); padding-bottom: 8px; }
+      .feature-desc-col { padding-top: 8px; }
       .footer-bottom { flex-direction: column; align-items: flex-start; }
     }
 
@@ -1338,9 +1512,12 @@
       .comparison-header,
       #analyticsPanel,
       #morphStatus,
+      #nextSuggestionStrip,
+      .widget-freshness,
       #toast,
       #onboardingBackdrop,
       #onboardingTooltip,
+      #features,
       #how-it-works,
       #stack,
       #build-plan,
@@ -1355,6 +1532,10 @@
       .dashboard-grid { padding: 0 !important; }
       .widget { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #999999 !important; opacity: 1 !important; break-inside: avoid; }
       .widget * { color: #000000 !important; }
+      .widget-note-wrap:not(.has-saved-note) { display: none !important; }
+      .widget-note-wrap.has-saved-note { display: block !important; max-height: none !important; overflow: visible !important; margin-top: 8px !important; }
+      .widget-note-wrap.has-saved-note .note-print-label { display: block !important; }
+      .widget-note-wrap.has-saved-note .widget-note-input { display: block !important; background: #FFFFFF !important; color: #000000 !important; border: 1px solid #999999 !important; height: auto !important; }
       .mini-bar { background: #CCCCCC !important; }
       .mini-bar.highlight { background: #222222 !important; }
     }
@@ -1380,6 +1561,7 @@
 
     <div class="nav-right">
       <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#stack">Stack</a></li>
         <li><a href="#build-plan">Build plan</a></li>
@@ -1402,6 +1584,7 @@
 </nav>
 
 <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+  <a href="#features" onclick="closeMenu()">Features</a>
   <a href="#how-it-works" onclick="closeMenu()">How it works</a>
   <a href="#stack" onclick="closeMenu()">Stack</a>
   <a href="#build-plan" onclick="closeMenu()">Build plan</a>
@@ -1559,6 +1742,99 @@
       <div class="morph-status" id="morphStatus">
         <div class="morph-pulse"></div>
         <span id="morphLabel">overview · last 30 days · showing all panels</span>
+      </div>
+      <div class="next-suggestion-strip" id="nextSuggestionStrip" style="display:none;">
+        <span>Next:</span>
+        <button type="button" class="next-suggestion-btn" id="nextSuggestionBtn"></button>
+        <span>&rarr;</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section" id="features">
+    <div class="features-inner">
+      <div class="reveal">
+        <div class="section-label">Capabilities</div>
+        <h2 class="section-heading" style="margin-bottom:44px;">Everything built into Reframe.</h2>
+        <p class="features-sub">19 features shipped for SNH-WD-02. Every one works in this demo right now.</p>
+      </div>
+      <div class="features-table reveal">
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">01</span><span>Intent History with Undo</span></div>
+          <div class="feature-desc-col">Every intent is logged. Click any past entry to restore that exact layout state.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">02</span><span>Shareable Intent URLs</span></div>
+          <div class="feature-desc-col">Every intent updates the URL hash. Share the link — anyone opens the same layout you were in.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">03</span><span>Confidence Score</span></div>
+          <div class="feature-desc-col">The classifier returns a 0–100 confidence score shown after every intent with colour coding.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">04</span><span>Layout Export as PDF</span></div>
+          <div class="feature-desc-col">Exports the current dashboard layout as a styled PDF report with intent label and timestamp.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">05</span><span>Voice Intent Input</span></div>
+          <div class="feature-desc-col">Speak your goal. The Web Speech API transcribes it and fires the intent automatically.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">06</span><span>Multi-User Live Sync</span></div>
+          <div class="feature-desc-col">Open two tabs. Trigger an intent in one — the other restructures in real time via BroadcastChannel.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">07</span><span>Keyboard Shortcuts</span></div>
+          <div class="feature-desc-col">Press / to focus the intent bar. Ctrl+Z to undo. Escape to dismiss.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">08</span><span>Intent Autocomplete</span></div>
+          <div class="feature-desc-col">As you type, up to 3 matching suggestions appear. Arrow keys navigate, Enter selects.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">09</span><span>Widget Pinning</span></div>
+          <div class="feature-desc-col">Pin any widget to keep it primary regardless of what intent is active. Persists across sessions.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">10</span><span>Dark / Light Mode</span></div>
+          <div class="feature-desc-col">Toggle between dark and light themes. Preference saved to localStorage.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">11</span><span>Onboarding Tooltip Sequence</span></div>
+          <div class="feature-desc-col">First-time visitors see a 4-step guided tour of the core interactions.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">12</span><span>Date Range Filter</span></div>
+          <div class="feature-desc-col">Filter all widget data by Today, Last 7 days, or Last 30 days. Numbers update across all widgets.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">13</span><span>Intent Analytics Panel</span></div>
+          <div class="feature-desc-col">Tracks total intents fired, most used intent, and average time between intents for the current session.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">14</span><span>Comparison Mode</span></div>
+          <div class="feature-desc-col">Type two intents separated by "vs" — the dashboard splits into two columns, one per intent.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">15</span><span>Anomaly Highlighting</span></div>
+          <div class="feature-desc-col">Widgets breaching thresholds pulse once and show an inline alert. Re-evaluated every 30 seconds.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">16</span><span>Natural Language Data Query</span></div>
+          <div class="feature-desc-col">Questions starting with "what", "why", "how" return a plain-English answer without changing the layout.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">17</span><span>Investigation Notepad</span></div>
+          <div class="feature-desc-col">Annotate any widget inline. Notes persist to localStorage and are included in PDF exports.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">18</span><span>Data Freshness Indicator</span></div>
+          <div class="feature-desc-col">Every widget shows a live "Updated X min ago" timestamp. Stale data triggers an amber warning.</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-name-col"><span class="feature-num">19</span><span>Smart Next Intent Suggestion</span></div>
+          <div class="feature-desc-col">After every intent, Reframe suggests what to investigate next based on the current data state.</div>
+        </div>
       </div>
     </div>
   </section>
@@ -1826,6 +2102,10 @@
   let comparisonState = null;
   let intentHistory = [];
   let pinnedWidgets = new Set();
+  let widgetNotes = {};
+  let openNotes = new Set();
+  let noteSaveTimers = {};
+  let widgetLastUpdated = {};
   let dateRange = { preset: '30d', label: 'last 30 days', days: 30 };
   let activeAnomalies = new Set();
   let pulsedAnomalies = new Set();
@@ -1873,6 +2153,150 @@
     try {
       localStorage.setItem('reframe_pinned', JSON.stringify(Array.from(pinnedWidgets)));
     } catch (e) {}
+  }
+
+  function loadWidgetNotes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('reframe_notes') || '{}');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        widgetNotes = saved;
+      }
+    } catch (e) {}
+  }
+
+  function saveWidgetNotes() {
+    try {
+      const cleaned = {};
+      Object.keys(widgetNotes).forEach(function (k) {
+        if (String(widgetNotes[k] || '').length > 0) {
+          cleaned[k] = widgetNotes[k];
+        }
+      });
+      localStorage.setItem('reframe_notes', JSON.stringify(cleaned));
+    } catch (e) {}
+  }
+
+  function toggleWidgetNote(id) {
+    const isOpen = openNotes.has(id);
+    if (isOpen) {
+      openNotes.delete(id);
+    } else {
+      openNotes.add(id);
+    }
+    const wraps = document.querySelectorAll('[data-note-wrap="' + id + '"]');
+    wraps.forEach(function (wrap) {
+      wrap.classList.toggle('open', !isOpen);
+      if (!isOpen) {
+        const ta = wrap.querySelector('textarea');
+        if (ta) setTimeout(function () { ta.focus(); }, 60);
+      }
+    });
+  }
+
+  function handleNoteInput(id, val) {
+    widgetNotes[id] = val;
+    const hasNote = val.trim().length > 0;
+    document.querySelectorAll('[data-note-btn="' + id + '"]').forEach(function (btn) {
+      btn.classList.toggle('has-note', hasNote);
+    });
+    document.querySelectorAll('[data-note-wrap="' + id + '"]').forEach(function (wrap) {
+      wrap.classList.toggle('has-saved-note', hasNote);
+    });
+    document.querySelectorAll('[data-note-wrap="' + id + '"] textarea').forEach(function (ta) {
+      if (ta.value !== val) ta.value = val;
+    });
+    clearTimeout(noteSaveTimers[id]);
+    noteSaveTimers[id] = setTimeout(saveWidgetNotes, 400);
+  }
+
+  function resetAllFreshnessTimestamps() {
+    const now = Date.now();
+    Object.keys(WIDGET_TITLES).forEach(function (id) {
+      widgetLastUpdated[id] = now;
+    });
+  }
+
+  function formatFreshnessText(elapsedMs) {
+    const sec = Math.max(0, Math.floor(elapsedMs / 1000));
+    if (sec < 60) {
+      return 'Updated ' + sec + 's ago';
+    }
+    const min = Math.floor(sec / 60);
+    return 'Updated ' + min + ' min ago';
+  }
+
+  function updateFreshnessLabels() {
+    const now = Date.now();
+    document.querySelectorAll('.widget-freshness[data-widget-id]').forEach(function (el) {
+      const id = el.getAttribute('data-widget-id');
+      const ts = widgetLastUpdated[id] || now;
+      const elapsed = Math.max(0, now - ts);
+      const isStale = elapsed > 300000;
+      const card = el.closest('.widget');
+      if (card) card.classList.toggle('stale', isStale);
+      el.classList.toggle('stale', isStale);
+      if (isStale) {
+        const min = Math.floor(elapsed / 60000);
+        el.textContent = 'Data may be stale — Updated ' + min + ' min ago';
+      } else {
+        el.textContent = formatFreshnessText(elapsed);
+      }
+    });
+  }
+
+  function evaluateNextSuggestion() {
+    const queryOpen = document.getElementById('queryAnswerPanel').classList.contains('open');
+    if (comparisonState || queryOpen) return null;
+
+    if (currentIntent === 'investigate_failures' && currentMetrics.failures > 100) {
+      return {
+        text: 'Revenue may be impacted — compare Q3 vs Q4 revenue',
+        query: 'Compare Q3 vs Q4 revenue'
+      };
+    }
+    if (currentIntent === 'compare_revenue' && currentMetrics.q4Growth < 10) {
+      return {
+        text: 'Low growth may correlate with failures — investigate failed transactions',
+        query: "Investigate today's failed transactions"
+      };
+    }
+    if (currentIntent === 'user_funnel' && currentMetrics.activationRate < 30) {
+      return {
+        text: 'Low activation may affect revenue — compare Q3 vs Q4',
+        query: 'Compare Q3 vs Q4 revenue'
+      };
+    }
+    if (currentIntent === 'overview' && activeAnomalies.size > 0) {
+      return {
+        text: 'Anomaly detected — investigate failed transactions',
+        query: "Investigate today's failed transactions"
+      };
+    }
+    if (currentIntent === 'overview' && activeAnomalies.size === 0) {
+      return {
+        text: 'Explore user drop-off — analyze user funnel',
+        query: 'Analyze user funnel drop-off'
+      };
+    }
+    return null;
+  }
+
+  function updateNextSuggestion() {
+    const strip = document.getElementById('nextSuggestionStrip');
+    const btn = document.getElementById('nextSuggestionBtn');
+    if (!strip || !btn) return;
+    const suggestion = evaluateNextSuggestion();
+    if (!suggestion) {
+      strip.style.display = 'none';
+      btn.textContent = '';
+      btn.onclick = null;
+      return;
+    }
+    btn.textContent = suggestion.text;
+    btn.onclick = function () {
+      setIntent(suggestion.query);
+    };
+    strip.style.display = 'flex';
   }
 
   function loadDateRange() {
@@ -1973,10 +2397,12 @@
     document.getElementById('queryEcho').textContent = '> ' + queryText;
     document.getElementById('queryAnswerText').textContent = answerNaturalQuery(queryText);
     document.getElementById('queryAnswerPanel').classList.add('open');
+    updateNextSuggestion();
   }
 
   function closeQueryAnswer() {
     document.getElementById('queryAnswerPanel').classList.remove('open');
+    updateNextSuggestion();
   }
 
   function scaledValue(baseVal, rangeObj, varianceFactor) {
@@ -2165,6 +2591,12 @@
 
     const warnSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 
+    const noteSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+
+    const noteVal = String(widgetNotes[id] || '');
+    const hasSavedNote = noteVal.trim().length > 0;
+    const isNoteOpen = openNotes.has(id);
+
     const alertHtml = anomalyMsg
       ? `<div class="anomaly-alert">${warnSvg}<span>Anomaly detected — ${escapeHtml(anomalyMsg)}</span></div>`
       : '';
@@ -2175,6 +2607,7 @@
           <div class="widget-label">
             <span>${WIDGET_TITLES[id]}</span>
             <span class="widget-head-right">
+              <button type="button" class="widget-action-btn ${hasSavedNote ? 'has-note' : ''}" data-note-btn="${id}" onclick="toggleWidgetNote('${id}')" aria-label="Toggle note for ${WIDGET_TITLES[id]}" title="Add or view note">${noteSvg}</button>
               <button type="button" class="pin-btn ${isPinned ? 'pinned' : ''}" onclick="togglePinWidget('${id}')" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${WIDGET_TITLES[id]}" title="${isPinned ? 'Unpin widget' : 'Pin widget'}">${pinSvg}</button>
               ${(id === 'kpi' || id === 'failed_tx') ? `<span class="${dotClass}"></span>` : ''}
             </span>
@@ -2182,6 +2615,11 @@
           ${WIDGETS[id](rangeObj)}
         </div>
         ${alertHtml}
+        <div class="widget-note-wrap ${isNoteOpen ? 'open' : ''} ${hasSavedNote ? 'has-saved-note' : ''}" data-note-wrap="${id}">
+          <div class="note-print-label">Note:</div>
+          <textarea class="widget-note-input" placeholder="Add a note about this data..." aria-label="Note for ${WIDGET_TITLES[id]}" oninput="handleNoteInput('${id}', this.value)">${escapeHtml(noteVal)}</textarea>
+        </div>
+        <div class="widget-freshness" data-widget-id="${id}">Updated 0s ago</div>
       </div>`;
   }
 
@@ -2215,6 +2653,9 @@
     const grid = document.getElementById('dashboardGrid');
     grid.classList.remove('comparison-mode');
 
+    activeAnomalies.clear();
+    resetAllFreshnessTimestamps();
+
     const order = ['kpi', 'failed_tx', 'revenue', 'root_cause', 'funnel', 'events'];
     grid.innerHTML = order.map(function (id) {
       return buildWidgetCard(id, intent.layout[id], dateRange);
@@ -2222,6 +2663,8 @@
 
     updateMorphStatus(intent.baseLabel);
     updateChipsHighlight(resolvedKey);
+    updateFreshnessLabels();
+    updateNextSuggestion();
 
     if (!opts.skipHash) {
       window.location.hash = 'intent=' + resolvedKey;
@@ -2250,6 +2693,9 @@
     const grid = document.getElementById('dashboardGrid');
     grid.classList.add('comparison-mode');
 
+    activeAnomalies.clear();
+    resetAllFreshnessTimestamps();
+
     const header = document.getElementById('comparisonHeader');
     header.classList.add('open');
     document.getElementById('comparisonLabels').innerHTML =
@@ -2276,6 +2722,8 @@
       </div>`;
 
     updateMorphStatus('comparison: ' + intentA.name + ' vs ' + intentB.name + ' · split panels');
+    updateFreshnessLabels();
+    updateNextSuggestion();
 
     if (!opts.skipHash) {
       window.location.hash = 'intent=compare&a=' + encodeURIComponent(keyA) + '&b=' + encodeURIComponent(keyB);
@@ -2944,7 +3392,7 @@
       return;
     }
 
-    const validHashes = ['', '#home', '#how-it-works', '#stack', '#build-plan', '#demo', '#contact'];
+    const validHashes = ['', '#home', '#features', '#how-it-works', '#stack', '#build-plan', '#demo', '#contact'];
     if (hash && !validHashes.includes(hash)) {
       document.getElementById('mainContent').classList.add('hidden');
       document.getElementById('page404').classList.add('active');
@@ -3033,6 +3481,7 @@
   (function initApp() {
     updateThemeIcons(document.documentElement.getAttribute('data-theme') === 'light');
     loadPinnedWidgets();
+    loadWidgetNotes();
     loadDateRange();
     computeMetrics(dateRange, 1);
 
@@ -3064,6 +3513,8 @@
         durEl.textContent = formatDuration(sec);
       }
     }, 1000);
+
+    setInterval(updateFreshnessLabels, 10000);
 
     setInterval(function () {
       const jitter = 0.92 + Math.random() * 0.16;
