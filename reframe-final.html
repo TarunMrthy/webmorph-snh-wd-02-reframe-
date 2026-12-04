@@ -49,22 +49,47 @@
     }
 
     :root[data-theme="light"] {
-      --base: #F4F1EC;
-      --surface: #EDEAE3;
-      --surface-2: #E4E0D8;
-      --surface-3: #D8D3C8;
-      --text-1: #1A1A1A;
-      --text-2: #4A4A4A;
-      --text-3: #888880;
-      --border: #C8C4BC;
-      --border-2: #D8D4CC;
-      --accent-label: #6A5D4D;
-      --accent-dim: rgba(26,26,26,0.07);
-      --accent-border: rgba(26,26,26,0.28);
-      --accent-ink: #3E3427;
-      --btn-ink: #1A1A1A;
-      --nav-bg: rgba(244,241,236,0.94);
+      --base:      #F0ECE4;
+      --surface:   #E8E3D8;
+      --surface-2: #DDD7C8;
+      --surface-3: #D0C9B8;
+      --accent:    #8B6914;
+      --accent-dim: rgba(139,105,20,0.10);
+      --accent-b:   rgba(139,105,20,0.35);
+      --text-1:    #0F0E0C;
+      --text-2:    #2A2520;
+      --text-3:    #5A5248;
+      --border:    #B8B0A0;
+      --border-2:  #CCC5B5;
+      --ok:        #2D7A3A;
+      --danger:    #9B2525;
+      --warn:      #8B6914;
+      --label:     #6A5A30;
+      --accent-border: var(--accent-b);
+      --accent-label:  var(--label);
+      --accent-ink:    var(--accent);
+      --btn-ink:       #F0ECE4;
+      --success:       var(--ok);
+      --warning:       var(--warn);
+      --nav-bg:        rgba(240,236,228,0.94);
     }
+
+    :root[data-theme="light"] .nav-links a { color: var(--text-2); }
+    :root[data-theme="light"] .nav-links a:hover { color: var(--text-1); }
+    :root[data-theme="light"] #intentInput::placeholder { color: var(--text-3); opacity: 1; }
+    :root[data-theme="light"] .confidence-badge.high { color: var(--ok); }
+    :root[data-theme="light"] .confidence-badge.mid { color: var(--warn); }
+    :root[data-theme="light"] .confidence-badge.low { color: var(--danger); }
+    :root[data-theme="light"] .chip { color: var(--text-2); border-color: var(--border); }
+    :root[data-theme="light"] .chip:hover { color: var(--text-1); border-color: var(--text-3); }
+    :root[data-theme="light"] .chip.active { color: var(--accent); border-color: var(--accent-b); background: var(--accent-dim); }
+    :root[data-theme="light"] .widget-label { color: var(--text-2); }
+    :root[data-theme="light"] .morph-status { color: var(--text-2); }
+    :root[data-theme="light"] .section-label { color: var(--label); }
+    :root[data-theme="light"] .footer-links a,
+    :root[data-theme="light"] .footer-link-btn { color: var(--text-2); }
+    :root[data-theme="light"] .footer-links a:hover,
+    :root[data-theme="light"] .footer-link-btn:hover { color: var(--text-1); }
 
     html { font-size: 16px; scroll-behavior: smooth; overflow-x: clip; }
 
@@ -730,11 +755,11 @@
     }
 
     .confidence-badge.high { color: var(--accent); }
-    :root[data-theme="light"] .confidence-badge.high { color: var(--accent-ink); }
+    :root[data-theme="light"] .confidence-badge.high { color: var(--ok); }
     .confidence-badge.mid { color: var(--warning); }
-    :root[data-theme="light"] .confidence-badge.mid { color: #7C5C1D; }
+    :root[data-theme="light"] .confidence-badge.mid { color: var(--warn); }
     .confidence-badge.low { color: var(--danger); }
-    :root[data-theme="light"] .confidence-badge.low { color: #9E3434; }
+    :root[data-theme="light"] .confidence-badge.low { color: var(--danger); }
 
     .alt-suggestions {
       display: flex;
@@ -1103,7 +1128,6 @@
     }
 
     .widget-val.danger { color: var(--danger); }
-    :root[data-theme="light"] .widget-val.danger { color: #9E3434; }
     .widget-val.success { color: var(--success); }
 
     .widget-delta {
@@ -1114,9 +1138,7 @@
     }
 
     .widget-delta.up { color: var(--success); }
-    :root[data-theme="light"] .widget-delta.up { color: #2E6B38; }
     .widget-delta.down { color: var(--danger); }
-    :root[data-theme="light"] .widget-delta.down { color: #9E3434; }
 
     .anomaly-alert {
       margin-top: 10px;
@@ -1132,7 +1154,7 @@
       gap: 6px;
     }
 
-    :root[data-theme="light"] .anomaly-alert { color: #9E3434; }
+    :root[data-theme="light"] .anomaly-alert { color: var(--danger); }
 
     /* Mini bar chart */
     .mini-bars {
