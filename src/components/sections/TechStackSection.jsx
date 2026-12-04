@@ -9,13 +9,13 @@ const STACK_ITEMS = [
   { layer: 'state', name: 'Zustand' },
   { layer: 'backend', name: 'Flask (Python)' },
   { layer: 'intent AI', name: 'Claude Haiku API' },
-  { layer: 'data', name: 'Supabase (optional)' },
+  { layer: 'persistence', name: 'LocalStorage + Memory' },
 ];
 
 export default function TechStackSection() {
   return (
-    <div id="stack" className="border-y border-[var(--border)] bg-[var(--surface)]">
-      <div className="max-w-[1280px] mx-auto px-6 py-[60px] grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-9 md:gap-[60px] items-start">
+    <div id="stack" className="border-y border-[var(--border)] bg-[var(--surface)] my-6">
+      <div className="max-w-[1280px] mx-auto px-6 py-20 grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-9 md:gap-[60px] items-start">
         <Reveal>
           <div className="font-mono-code text-[0.72rem] text-[var(--accent-label)] tracking-[0.08em] uppercase mb-4">
             Architecture

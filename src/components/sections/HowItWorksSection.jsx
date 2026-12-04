@@ -24,7 +24,7 @@ const STEPS = [
 
 export default function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="max-w-[1280px] mx-auto px-6 py-20">
+    <section id="how-it-works" className="max-w-[1280px] mx-auto px-6 py-24">
       <Reveal>
         <div className="font-mono-code text-[0.72rem] text-[var(--accent-label)] tracking-[0.08em] uppercase mb-4">
           Process

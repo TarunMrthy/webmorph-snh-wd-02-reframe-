@@ -70,7 +70,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="max-w-[1280px] mx-auto px-6 py-20">
+    <section id="contact" className="max-w-[1280px] mx-auto px-6 py-24 mt-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-[60px] items-start">
         <Reveal>
           <div className="font-mono-code text-[0.72rem] text-[var(--accent-label)] tracking-[0.08em] uppercase mb-4">

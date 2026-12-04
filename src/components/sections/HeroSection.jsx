@@ -42,12 +42,6 @@ export default function HeroSection({ onScrollToDemo }) {
           >
             Open full workspace
           </button>
-          <a
-            href="#how-it-works"
-            className="text-[var(--text-3)] hover:text-[var(--text-1)] font-mono-code text-[0.78rem] px-2 py-2 no-underline transition-colors"
-          >
-            See how it works →
-          </a>
         </div>
       </div>
 

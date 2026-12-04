@@ -41,6 +41,7 @@
       --danger: #C97070;
       --warning: #C4A060;
       --success: #A8C5A0;
+      --ok: var(--success);
       --r: 4px;
       --font-display: 'Instrument Serif', Georgia, serif;
       --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
@@ -65,18 +66,25 @@
       --nav-bg: rgba(244,241,236,0.94);
     }
 
-    html { font-size: 16px; scroll-behavior: smooth; }
+    html { font-size: 16px; scroll-behavior: smooth; overflow-x: clip; }
 
     body {
       background: var(--base);
       color: var(--text-1);
       font-family: var(--font-ui);
       font-weight: 400;
-      line-height: 1.5;
+      line-height: 1.65;
       min-height: 100vh;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s, color 0.2s;
+      transition: none;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      font-weight: 400;
     }
 
     :focus-visible {
@@ -90,9 +98,10 @@
       top: 0; left: 0; right: 0;
       z-index: 100;
       background: var(--nav-bg);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border-2);
-      height: 56px;
+      height: 52px;
       display: flex;
       align-items: center;
       padding: 0 24px;
@@ -116,7 +125,7 @@
       cursor: pointer;
     }
 
-    .logo-mark { width: 28px; height: 28px; flex-shrink: 0; }
+    .logo-mark { width: 24px; height: 24px; flex-shrink: 0; }
 
     .logo-text {
       font-family: var(--font-display);
@@ -139,37 +148,61 @@
     }
 
     .nav-links a {
+      position: relative;
       color: var(--text-2);
       text-decoration: none;
       font-size: 0.875rem;
       padding: 6px 12px;
       border-radius: 4px;
-      transition: color 0.15s;
+      transition: color 0.12s;
+    }
+
+    .nav-links a:not(.nav-cta)::after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 3px;
+      height: 1px;
+      background: var(--accent-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .nav-links a:hover { color: var(--text-1); }
+    .nav-links a:not(.nav-cta):hover::after { transform: scaleX(1); }
 
     .nav-cta {
       background: var(--accent);
       color: var(--btn-ink) !important;
       font-weight: 500 !important;
-      padding: 6px 16px !important;
+      padding: 6px 14px !important;
       border-radius: 4px !important;
       border: 1px solid var(--accent-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-cta svg {
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
     }
 
     .nav-cta:hover { opacity: 0.9; }
+    .nav-cta:hover svg { transform: translateX(2px); }
 
     .sync-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       color: var(--text-2);
       border: 1px solid var(--border);
       background: var(--surface);
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 3px;
     }
 
@@ -235,10 +268,16 @@
     .hamburger.open span:nth-child(2) { opacity: 0; }
     .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
+    .icon-btn svg {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .icon-btn:active svg { transform: rotate(24deg) scale(0.92); }
+
     .mobile-menu {
       display: none;
       position: fixed;
-      top: 56px; left: 0; right: 0;
+      top: 52px; left: 0; right: 0;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       z-index: 99;
@@ -271,31 +310,35 @@
 
     /* ─── HERO ─── */
     .hero {
-      padding: 88px 24px 80px;
+      padding: 72px 24px 64px;
       max-width: 1280px;
-      min-height: calc(100vh - 56px);
+      min-height: calc(100vh - 52px);
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 1.25fr;
-      gap: 48px;
-      align-items: start;
+      gap: 40px;
+      align-items: stretch;
     }
 
     .hero-sticky {
       position: sticky;
-      top: 88px;
-      min-height: 420px;
+      top: 72px;
+      height: fit-content;
+      min-height: calc(100vh - 136px);
       display: flex;
       flex-direction: column;
       justify-content: center;
+      padding-right: 40px;
+      border-right: 1px solid var(--border);
     }
 
     .hero-label {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--accent-label);
+      text-transform: uppercase;
       letter-spacing: 0.08em;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -311,11 +354,12 @@
 
     .hero h1 {
       font-family: var(--font-display);
-      font-size: clamp(2rem, 3.5vw, 3.2rem);
+      font-size: clamp(2.4rem, 3.5vw, 3.6rem);
       line-height: 1.1;
       letter-spacing: -0.02em;
+      font-weight: 400;
       color: var(--text-1);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .hero h1 em {
@@ -328,7 +372,7 @@
       font-size: 1rem;
       line-height: 1.65;
       max-width: 44ch;
-      margin-bottom: 36px;
+      margin-bottom: 28px;
     }
 
     .hero-actions {
@@ -336,6 +380,32 @@
       gap: 12px;
       flex-wrap: wrap;
       align-items: center;
+    }
+
+    .hero-stats {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+    }
+
+    .hero-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      margin-bottom: 2px;
+    }
+
+    .hero-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .btn-primary {
@@ -376,9 +446,10 @@
     .hero-demo {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
       border-radius: 6px;
       overflow: visible;
-      min-height: 460px;
+      min-height: calc(100vh - 104px);
       display: flex;
       flex-direction: column;
     }
@@ -392,7 +463,40 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      border-radius: 6px 6px 0 0;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .demo-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ok);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    :root[data-theme="light"] .demo-live-badge {
+      color: #2E6B38;
+    }
+
+    .demo-live-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ok);
+      animation: liveDotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes liveDotPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
     }
 
     .demo-topbar-left {
@@ -488,6 +592,11 @@
       font-size: 0.8rem;
       font-family: var(--font-mono);
       flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+
+    .intent-bar:focus-within .intent-icon {
+      color: var(--accent-ink);
     }
 
     #intentInput {
@@ -497,8 +606,13 @@
       font-family: var(--font-ui);
       font-size: 0.85rem;
       outline: none;
+      caret-color: var(--accent);
       flex: 1;
       min-width: 0;
+    }
+
+    :root[data-theme="light"] #intentInput {
+      caret-color: var(--accent-ink);
     }
 
     #intentInput::placeholder { color: var(--text-2); }
@@ -723,18 +837,21 @@
       border-radius: 3px;
       padding: 3px 9px;
       cursor: pointer;
-      transition: color 0.12s, border-color 0.12s, background 0.12s;
+      transition: color 0.12s, border-color 0.12s, background 0.12s, transform 0.1s ease;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .chip:hover { color: var(--text-1); border-color: var(--text-3); }
+    .chip:active, .chip.is-pressed { transform: scale(0.96); }
     .chip.active { color: var(--accent-ink); border-color: var(--accent-border); background: var(--accent-dim); }
 
     /* ─── WORKSPACE BODY + HISTORY SIDEBAR ─── */
     .workspace-body {
       display: flex;
       align-items: stretch;
-      min-height: 300px;
+      flex: 1;
+      min-height: 320px;
     }
 
     .history-sidebar {
@@ -885,9 +1002,10 @@
     .widget {
       background: var(--surface-2);
       border: 1px solid var(--border);
+      border-left: 2px solid var(--border);
       border-radius: 4px;
       padding: 12px;
-      transition: opacity 0.25s, border-color 0.25s;
+      transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
       min-height: 90px;
       min-width: 0;
       display: flex;
@@ -895,9 +1013,24 @@
       justify-content: space-between;
     }
 
-    .widget.primary { border-left: 2px solid var(--accent-ink); }
+    .widget.primary {
+      border-left: 2px solid var(--accent-ink);
+      opacity: 1;
+      transform: scale(1);
+    }
+    .widget.morph-init.primary {
+      opacity: 0;
+      transform: scale(0.97);
+    }
     .widget.pinned { border-top: 1px solid var(--accent-ink); }
-    .widget.secondary { opacity: 0.58; }
+    .widget.secondary {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .widget.morph-init.secondary {
+      opacity: 0.85;
+      transform: scale(1);
+    }
     .widget.hidden { display: none; }
     .widget.span-2 { grid-column: span 2; }
 
@@ -912,10 +1045,11 @@
 
     .widget-label {
       font-family: var(--font-mono);
-      font-size: 0.65rem;
+      font-size: 0.62rem;
+      text-transform: uppercase;
       color: var(--text-2);
-      letter-spacing: 0.04em;
-      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -940,7 +1074,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      transition: none;
     }
 
     .pin-btn:hover { color: var(--text-1); border-color: var(--border); }
@@ -956,9 +1090,10 @@
       height: 5px;
       border-radius: 50%;
       background: var(--danger);
+      flex-shrink: 0;
     }
 
-    .widget-label .status-dot.ok { background: var(--success); }
+    .widget-label .status-dot.ok { background: var(--ok); }
 
     .widget-val {
       font-family: var(--font-display);
@@ -1004,25 +1139,128 @@
       display: flex;
       align-items: flex-end;
       gap: 3px;
-      height: 36px;
+      height: 40px;
       margin-top: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
     }
 
     .mini-bar {
       flex: 1;
       background: var(--surface-3);
-      border-radius: 1px;
-      transition: background 0.3s;
+      border-radius: 1px 1px 0 0;
+      transition: background 0.15s;
       min-height: 4px;
     }
 
     .mini-bar.highlight { background: var(--accent-ink); }
 
+    /* Shared horizontal breakdown bars (Root cause + User funnel) */
+    .bar-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bar-row-label {
+      font-size: 0.74rem;
+      color: var(--text-2);
+      width: 108px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-row-track {
+      flex: 1;
+      background: var(--surface-3);
+      height: 2px;
+      border-radius: 1px;
+      overflow: hidden;
+      min-width: 24px;
+    }
+
+    .bar-row-fill {
+      height: 100%;
+      border-radius: 1px;
+    }
+
+    .bar-row-fill.danger { background: var(--danger); }
+    .bar-row-fill.accent { background: var(--accent-ink); opacity: 0.78; }
+
+    .bar-row-val {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-2);
+      text-align: right;
+      flex-shrink: 0;
+      min-width: 44px;
+    }
+
+    .bar-row-val.danger { color: var(--danger); }
+    :root[data-theme="light"] .bar-row-val.danger { color: #9E3434; }
+
+    /* KPI 2x2 grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+      margin-top: 2px;
+    }
+
+    /* Event timeline rows */
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .event-time {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-3);
+      flex-shrink: 0;
+      padding-top: 2px;
+      width: 36px;
+    }
+
+    .event-pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+
+    .event-text {
+      font-size: 0.75rem;
+      color: var(--text-2);
+      flex: 1;
+      text-align: left;
+      line-height: 1.4;
+    }
+
     /* Transaction list */
     .tx-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 2px;
       margin-top: 8px;
     }
 
@@ -1030,15 +1268,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       padding: 5px 0;
       border-bottom: 1px solid var(--border-2);
     }
 
     .tx-row:last-child { border-bottom: none; }
-    .tx-id { font-family: var(--font-mono); color: var(--text-3); }
-    .tx-reason { color: var(--text-2); flex: 1; padding: 0 10px; }
-    .tx-amount { font-family: var(--font-mono); color: var(--danger); }
+    .tx-id { font-family: var(--font-mono); color: var(--text-3); font-size: 0.68rem; flex-shrink: 0; }
+    .tx-reason { color: var(--text-2); flex: 1; padding: 0 10px; min-width: 0; }
+    .tx-amount { font-family: var(--font-mono); color: var(--danger); text-align: right; flex-shrink: 0; }
     :root[data-theme="light"] .tx-amount { color: #9E3434; }
 
     /* ─── SESSION ANALYTICS PANEL ─── */
@@ -1197,12 +1435,13 @@
       padding: 10px 20px;
       border-radius: 4px;
       z-index: 999;
-      transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), opacity 0.25s;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
       opacity: 0;
       white-space: nowrap;
       max-width: calc(100vw - 32px);
       overflow: hidden;
       text-overflow: ellipsis;
+      pointer-events: none;
     }
 
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -1329,8 +1568,9 @@
     .features-sub {
       color: var(--text-2);
       font-size: 0.95rem;
-      margin-top: -32px;
-      margin-bottom: 36px;
+      margin-top: 0;
+      margin-bottom: 32px;
+      line-height: 1.65;
     }
 
     .features-table {
@@ -1379,49 +1619,84 @@
 
     /* ─── HOW IT WORKS ─── */
     .section { max-width: 1280px; margin: 0 auto; padding: 80px 24px; }
-    .section-label { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-label); letter-spacing: 0.08em; margin-bottom: 16px; }
-    .section-heading { font-family: var(--font-display); font-size: clamp(1.6rem, 2.5vw, 2.2rem); letter-spacing: -0.02em; margin-bottom: 48px; max-width: 36ch; }
-    .how-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .section-label { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-label); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+    .section-heading { font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.1; letter-spacing: -0.02em; font-weight: 400; margin-bottom: 44px; max-width: 36ch; }
+    .how-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--surface); }
     .how-cell { background: var(--surface); padding: 32px 28px; position: relative; }
     .how-cell:not(:last-child) { border-right: 1px solid var(--border); }
     .how-num { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-3); margin-bottom: 16px; display: block; }
-    .how-cell h3 { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 10px; color: var(--text-1); }
-    .how-cell p { font-size: 0.875rem; color: var(--text-2); line-height: 1.6; max-width: 30ch; }
-    .how-cell::before { content: ''; position: absolute; top: 0; left: 28px; width: 24px; height: 2px; background: var(--accent-label); }
+    .how-cell h3 { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.1; letter-spacing: -0.02em; font-weight: 400; margin-bottom: 10px; color: var(--text-1); }
+    .how-cell p { font-size: 0.875rem; color: var(--text-2); line-height: 1.65; max-width: 30ch; }
+    .how-cell::before { content: ''; position: absolute; top: 0; left: 28px; width: 24px; height: 2px; background: var(--accent-ink); }
 
     /* ─── TECH SECTION ─── */
     .tech-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
-    .tech-inner { max-width: 1280px; margin: 0 auto; padding: 60px 24px; display: grid; grid-template-columns: 1fr 2fr; gap: 60px; align-items: start; }
-    .tech-stack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tech-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px; padding: 14px 16px; }
-    .tech-item-layer { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-3); margin-bottom: 4px; display: block; }
-    .tech-item-name { font-size: 0.875rem; color: var(--text-1); font-weight: 500; }
+    .tech-inner { max-width: 1280px; margin: 0 auto; padding: 72px 24px; display: grid; grid-template-columns: 1fr 1.6fr; gap: 60px; align-items: start; }
+    .stack-table { border-top: 1px solid var(--border); }
+    .stack-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+    .stack-layer {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+    }
+    .stack-tool-wrap { min-width: 0; }
+    .stack-tool {
+      font-size: 0.9rem;
+      color: var(--text-1);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .stack-desc {
+      font-size: 0.8rem;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
 
-    /* ─── TIMELINE ─── */
-    .timeline { position: relative; padding-left: 24px; }
-    .timeline::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: var(--border); }
-    .timeline-item { position: relative; margin-bottom: 28px; }
-    .timeline-item:last-child { margin-bottom: 0; }
-    .timeline-item::before { content: ''; position: absolute; left: -28px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--border); border: 1px solid var(--border); }
-    .timeline-item.done::before { background: var(--accent-ink); border-color: var(--accent-ink); }
-    .timeline-day { font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent-label); margin-bottom: 4px; }
-    .timeline-task { font-size: 0.875rem; color: var(--text-1); font-weight: 500; margin-bottom: 4px; }
-    .timeline-detail { font-size: 0.8rem; color: var(--text-2); line-height: 1.5; }
+    /* ─── TIMELINE / BUILD PLAN ─── */
+    .build-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .build-cell {
+      padding: 24px 22px;
+      border-top: 2px solid var(--accent-ink);
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+    .build-cell:last-child { border-right: none; }
+    .build-cell.upcoming { border-top-color: var(--border); }
+    .timeline-day { font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-label); margin-bottom: 8px; }
+    .build-cell.upcoming .timeline-day { color: var(--text-2); }
+    .timeline-task { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.1; letter-spacing: -0.02em; font-weight: 400; color: var(--text-1); margin-bottom: 8px; }
+    .timeline-detail { font-size: 0.82rem; color: var(--text-2); line-height: 1.6; }
 
     /* ─── CONTACT ─── */
     .contact-section { max-width: 1280px; margin: 0 auto; padding: 80px 24px; }
     .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
     .contact-info p { color: var(--text-2); font-size: 0.9rem; line-height: 1.65; margin-bottom: 24px; }
     .contact-links { display: flex; flex-direction: column; gap: 10px; }
-    .contact-link { display: flex; align-items: center; gap: 10px; color: var(--text-2); text-decoration: none; font-size: 0.875rem; font-family: var(--font-mono); transition: color 0.12s; }
+    .contact-link { display: flex; align-items: center; gap: 10px; color: var(--text-2); text-decoration: none; font-size: 0.85rem; font-family: var(--font-mono); transition: color 0.12s; }
     .contact-link:hover { color: var(--text-1); }
-    .contact-link-icon { width: 28px; height: 28px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+    .contact-link-icon { width: 28px; height: 28px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; color: var(--text-2); }
 
     /* ─── FORM ─── */
     .form-group { margin-bottom: 16px; }
-    .form-label { display: block; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-2); margin-bottom: 6px; letter-spacing: 0.03em; }
-    .form-input, .form-textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px; color: var(--text-1); font-family: var(--font-ui); font-size: 0.875rem; padding: 10px 14px; outline: none; transition: border-color 0.15s; }
-    .form-input:focus, .form-textarea:focus { border-color: var(--accent-border); }
+    .form-label { display: block; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; color: var(--text-2); margin-bottom: 6px; letter-spacing: 0.04em; }
+    .form-input, .form-textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px; color: var(--text-1); font-family: var(--font-ui); font-size: 0.875rem; padding: 10px 14px; outline: none; box-shadow: none; transition: border-color 0.15s; }
+    .form-input:focus, .form-textarea:focus { border-color: var(--accent-border); box-shadow: none; outline: none; }
     .form-textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
     .form-input::placeholder, .form-textarea::placeholder { color: var(--text-3); }
     .form-error { font-size: 0.75rem; color: var(--danger); margin-top: 4px; display: none; }
@@ -1431,18 +1706,59 @@
 
     /* ─── FOOTER ─── */
     footer { border-top: 1px solid var(--border); background: var(--surface); }
-    .footer-inner { max-width: 1280px; margin: 0 auto; padding: 40px 24px 24px; }
-    .footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; margin-bottom: 36px; }
+    .footer-inner { max-width: 1280px; margin: 0 auto; padding: 48px 24px 28px; }
+    .footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 36px; margin-bottom: 36px; }
     .footer-brand .logo-text { font-size: 1rem; display: block; margin-bottom: 8px; }
-    .footer-brand p { font-size: 0.8rem; color: var(--text-2); line-height: 1.6; max-width: 30ch; }
-    .footer-col-title { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-2); letter-spacing: 0.06em; margin-bottom: 14px; }
+    .footer-brand p { font-size: 0.82rem; color: var(--text-2); line-height: 1.65; max-width: 30ch; }
+    .footer-col-title { font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; color: var(--text-2); letter-spacing: 0.06em; margin-bottom: 14px; }
     .footer-links { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .footer-links a, .footer-link-btn { color: var(--text-2); text-decoration: none; font-size: 0.8rem; transition: color 0.12s; background: none; border: none; padding: 0; font-family: inherit; cursor: pointer; text-align: left; }
-    .footer-links a:hover, .footer-link-btn:hover { color: var(--text-1); }
+    .footer-links a, .footer-link-btn { color: var(--text-2); text-decoration: none; font-size: 0.82rem; transition: color 0.12s; background: none; border: none; padding: 0; font-family: inherit; cursor: pointer; text-align: left; }
+    .footer-links a:hover, .footer-link-btn:hover { color: var(--text-1); text-decoration: none; }
     .footer-bottom { border-top: 1px solid var(--border-2); padding-top: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .footer-copy { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-2); }
-    .footer-badges { display: flex; gap: 8px; }
+    .footer-badges { display: flex; gap: 8px; flex-wrap: wrap; }
     .badge { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-2); border: 1px solid var(--border); border-radius: 2px; padding: 2px 7px; }
+
+    /* ─── LEGAL MODAL ─── */
+    .legal-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .legal-modal-backdrop.open { display: flex; }
+    .legal-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent-ink);
+      border-radius: 4px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px;
+    }
+    .legal-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .legal-modal-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+    .legal-modal-body {
+      font-size: 0.86rem;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
 
     /* ─── 404 PAGE ─── */
     .page-404 { display: none; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 24px; }
@@ -1457,19 +1773,22 @@
     .reveal.visible { opacity: 1; transform: none; }
 
     /* ─── RESPONSIVE ─── */
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding-top: 88px; gap: 36px; }
-      .hero-sticky { position: static; min-height: auto; }
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; padding-top: 76px; gap: 36px; min-height: auto; }
+      .hero-sticky { position: static; min-height: auto; padding-right: 0; border-right: none; }
       .hero-sub { max-width: 100%; }
+      .hero-demo { min-height: 70vh; }
       .how-grid { grid-template-columns: 1fr; }
       .how-cell:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border); }
       .tech-inner { grid-template-columns: 1fr; gap: 36px; }
+      .build-strip { grid-template-columns: 1fr 1fr; }
+      .build-cell { border-bottom: 1px solid var(--border); }
       .contact-grid { grid-template-columns: 1fr; gap: 40px; }
       .footer-top { grid-template-columns: 1fr 1fr; gap: 28px; }
       .footer-brand { grid-column: span 2; }
       .nav-links { display: none; }
       .nav-right .sync-badge, .nav-right .icon-btn { display: none; }
-      .hamburger { display: flex; }
+      .hamburger { display: flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
       .workspace-body { flex-direction: column; }
       .history-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
       .history-sidebar.collapsed { width: 100%; }
@@ -1481,17 +1800,38 @@
       .feature-row:nth-child(odd) { border-right: none; }
     }
 
-    @media (max-width: 540px) {
-      .footer-top { grid-template-columns: 1fr; }
-      .footer-brand { grid-column: span 1; }
+    @media (max-width: 600px) {
       .hero-actions { flex-direction: column; align-items: flex-start; }
-      .btn-primary, .btn-secondary { width: 100%; text-align: center; }
-      .intent-chips { display: none; }
+      .btn-primary, .btn-secondary { width: 100%; text-align: center; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      .hero-sub, .how-cell p, .contact-info p, .feature-desc-col, .stack-desc, .timeline-detail, .mobile-menu a { font-size: 0.9rem; }
+      #intentInput, .form-input, .form-textarea { font-size: 0.9rem; }
+      .intent-chips {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 8px;
+      }
+      .intent-chips::-webkit-scrollbar { display: none; }
+      .chip, .topbar-btn, .topbar-select, .intent-submit, .voice-btn, .icon-btn, .pin-btn, .widget-action-btn, .alt-chip, .query-close {
+        min-height: 44px;
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chip { padding: 8px 14px; }
       .shortcut-hint { display: none; }
       .analytics-grid { grid-template-columns: 1fr; }
       .feature-row { grid-template-columns: 1fr; }
       .feature-name-col { border-right: none; border-bottom: 1px solid var(--border-2); padding-bottom: 8px; }
       .feature-desc-col { padding-top: 8px; }
+      .stack-row { grid-template-columns: 1fr; gap: 4px; }
+      .build-strip { grid-template-columns: 1fr; }
+      .build-cell { border-right: none; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-brand { grid-column: span 1; }
       .footer-bottom { flex-direction: column; align-items: flex-start; }
     }
 
@@ -1517,6 +1857,7 @@
       #toast,
       #onboardingBackdrop,
       #onboardingTooltip,
+      #legalModalBackdrop,
       #features,
       #how-it-works,
       #stack,
@@ -1566,7 +1907,7 @@
         <li><a href="#stack">Stack</a></li>
         <li><a href="#build-plan">Build plan</a></li>
         <li><a href="#contact">Contact</a></li>
-        <li><a href="#demo" class="nav-cta" onclick="scrollToDemo()">Try demo</a></li>
+        <li><a href="#demo" class="nav-cta" onclick="scrollToDemo()">Try demo <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></li>
       </ul>
 
       <span class="sync-badge" id="syncBadgeDesktop" aria-live="polite">
@@ -1623,6 +1964,24 @@
         <button type="button" class="btn-primary" onclick="scrollToDemo()">Try the live demo</button>
         <a href="#how-it-works" class="btn-secondary">See how it works</a>
       </div>
+      <div class="hero-stats" aria-label="Key metrics">
+        <div>
+          <div class="hero-stat-val">16</div>
+          <div class="hero-stat-label">features shipped</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">&lt;300ms</div>
+          <div class="hero-stat-label">intent response</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">4</div>
+          <div class="hero-stat-label">intent classes</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">0</div>
+          <div class="hero-stat-label">external deps</div>
+        </div>
+      </div>
     </div>
 
     <div class="hero-demo" id="demo">
@@ -1640,6 +1999,10 @@
             <div class="demo-dot"></div>
           </div>
           <span class="demo-title">Reframe — analytics.reframe.io</span>
+          <span class="demo-live-badge" aria-label="Live interactive status">
+            <span class="demo-live-dot" aria-hidden="true"></span>
+            <span>LIVE</span>
+          </span>
         </div>
         <div class="demo-topbar-actions">
           <select id="dateRangeSelect" class="topbar-select" aria-label="Date range filter" onchange="handleDateRangeChange(this.value)">
@@ -1677,7 +2040,7 @@
               <line x1="12" y1="19" x2="12" y2="22"/>
             </svg>
           </button>
-          <button type="button" class="intent-submit" onclick="handleIntent()" aria-label="Submit intent">run</button>
+          <button type="button" class="intent-submit" id="runIntentBtn" onclick="handleIntent()" aria-label="Submit intent">run</button>
         </div>
         <div class="autocomplete-dropdown" id="autocompleteDropdown" role="listbox" aria-label="Intent suggestions"></div>
       </div>
@@ -1697,10 +2060,10 @@
       </div>
 
       <div class="intent-chips" id="intentChips" role="list" aria-label="Quick intent examples">
-        <button type="button" class="chip" role="listitem" onclick="setIntent('Investigate today\'s failed transactions')">failed transactions</button>
-        <button type="button" class="chip" role="listitem" onclick="setIntent('Compare Q3 vs Q4 revenue')">Q3 vs Q4</button>
-        <button type="button" class="chip" role="listitem" onclick="setIntent('Analyze user funnel drop-off')">user funnel</button>
-        <button type="button" class="chip" role="listitem" onclick="setIntent('Show dashboard overview')">overview</button>
+        <button type="button" class="chip" role="listitem" onclick="setIntent('Investigate today\'s failed transactions', this)">failed transactions</button>
+        <button type="button" class="chip" role="listitem" onclick="setIntent('Compare Q3 vs Q4 revenue', this)">Q3 vs Q4</button>
+        <button type="button" class="chip" role="listitem" onclick="setIntent('Analyze user funnel drop-off', this)">user funnel</button>
+        <button type="button" class="chip" role="listitem" onclick="setIntent('Show dashboard overview', this)">overview</button>
       </div>
 
       <div class="workspace-body">
@@ -1755,8 +2118,8 @@
     <div class="features-inner">
       <div class="reveal">
         <div class="section-label">Capabilities</div>
-        <h2 class="section-heading" style="margin-bottom:44px;">Everything built into Reframe.</h2>
-        <p class="features-sub">19 features shipped for SNH-WD-02. Every one works in this demo right now.</p>
+        <h2 class="section-heading" style="margin-bottom:14px;">Everything built into Reframe.</h2>
+        <p class="features-sub">19 features. Every one works in this demo.</p>
       </div>
       <div class="features-table reveal">
         <div class="feature-row">
@@ -1870,15 +2233,65 @@
         <h2 class="section-heading" style="font-size:1.5rem; margin-bottom: 16px;">What it's built with</h2>
         <p style="font-size:0.875rem; color:var(--text-2); line-height:1.65; max-width:34ch;">Every tool chosen for speed-to-demo, not for résumé padding. No unnecessary abstraction.</p>
       </div>
-      <div class="tech-stack-grid reveal">
-        <div class="tech-item"><span class="tech-item-layer">frontend</span><div class="tech-item-name">HTML + Vanilla JS</div></div>
-        <div class="tech-item"><span class="tech-item-layer">styling</span><div class="tech-item-name">CSS Custom Properties</div></div>
-        <div class="tech-item"><span class="tech-item-layer">sync</span><div class="tech-item-name">BroadcastChannel API</div></div>
-        <div class="tech-item"><span class="tech-item-layer">voice</span><div class="tech-item-name">Web Speech API</div></div>
-        <div class="tech-item"><span class="tech-item-layer">export</span><div class="tech-item-name">Print PDF Engine</div></div>
-        <div class="tech-item"><span class="tech-item-layer">backend</span><div class="tech-item-name">Flask (Python)</div></div>
-        <div class="tech-item"><span class="tech-item-layer">intent AI</span><div class="tech-item-name">Claude Haiku API</div></div>
-        <div class="tech-item"><span class="tech-item-layer">storage</span><div class="tech-item-name">LocalStorage Persistence</div></div>
+      <div>
+        <div class="stack-table reveal">
+          <div class="stack-row">
+            <span class="stack-layer">frontend</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">HTML + Vanilla JS</div>
+              <div class="stack-desc">Zero-dependency layout engine, widget templates, and DOM diffing in one file.</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <span class="stack-layer">styling</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">CSS Custom Properties</div>
+              <div class="stack-desc">Tokenized dark and light palettes with instant runtime theme switching.</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <span class="stack-layer">sync</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">BroadcastChannel API</div>
+              <div class="stack-desc">Real-time multi-tab state synchronization without WebSocket overhead.</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <span class="stack-layer">voice</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">Web Speech API</div>
+              <div class="stack-desc">Browser-native speech recognition wired straight into intent dispatch.</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <span class="stack-layer">export</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">Print PDF Engine</div>
+              <div class="stack-desc">Dedicated print stylesheet producing clean reports with timestamps and notes.</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <span class="stack-layer">backend</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">Flask (Python)</div>
+              <div class="stack-desc">Lightweight REST endpoint for intent scoring and validated contact delivery.</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <span class="stack-layer">intent AI</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">Claude Haiku API</div>
+              <div class="stack-desc">Fast fallback classification when free-form queries sit outside fixed keywords.</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <span class="stack-layer">storage</span>
+            <div class="stack-tool-wrap">
+              <div class="stack-tool">LocalStorage Persistence</div>
+              <div class="stack-desc">Saves pinned panels, date range, theme preference, and widget annotations locally.</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1888,28 +2301,26 @@
       <div class="section-label">Timeline</div>
       <h2 class="section-heading">Four days to a demoable, impressive build.</h2>
     </div>
-    <div style="max-width:600px" class="reveal">
-      <div class="timeline">
-        <div class="timeline-item done">
-          <div class="timeline-day">Day 1</div>
-          <div class="timeline-task">Setup + Backend</div>
-          <div class="timeline-detail">Flask running with /api/interpret-intent returning layout configs and validation.</div>
-        </div>
-        <div class="timeline-item done">
-          <div class="timeline-day">Day 2</div>
-          <div class="timeline-task">Widgets + Layout Engine</div>
-          <div class="timeline-detail">All 6 widget components built with correlated data and dual-density layouts.</div>
-        </div>
-        <div class="timeline-item done">
-          <div class="timeline-day">Day 3</div>
-          <div class="timeline-task">Intent History + Pinning + Sync</div>
-          <div class="timeline-detail">Undo stack, shareable URLs, voice intent, autocomplete, pinning, comparison mode, and BroadcastChannel sync.</div>
-        </div>
-        <div class="timeline-item done">
-          <div class="timeline-day">Day 4</div>
-          <div class="timeline-task">Polish + Export + Onboarding</div>
-          <div class="timeline-detail">Theme toggle, anomaly alerts, NL data query, session analytics, PDF print export, and guided tour.</div>
-        </div>
+    <div class="build-strip reveal">
+      <div class="build-cell">
+        <div class="timeline-day">Day 1</div>
+        <div class="timeline-task">Setup + Backend</div>
+        <div class="timeline-detail">Flask running with /api/interpret-intent returning layout configs and validation.</div>
+      </div>
+      <div class="build-cell">
+        <div class="timeline-day">Day 2</div>
+        <div class="timeline-task">Widgets + Layout Engine</div>
+        <div class="timeline-detail">All 6 widget components built with correlated data and dual-density layouts.</div>
+      </div>
+      <div class="build-cell">
+        <div class="timeline-day">Day 3</div>
+        <div class="timeline-task">History + Pinning + Sync</div>
+        <div class="timeline-detail">Undo stack, shareable URLs, voice intent, autocomplete, pinning, comparison mode, and live tab sync.</div>
+      </div>
+      <div class="build-cell upcoming">
+        <div class="timeline-day">Day 4</div>
+        <div class="timeline-task">Polish + Export + Onboarding</div>
+        <div class="timeline-detail">Theme toggle, anomaly alerts, NL data query, session analytics, PDF print export, and guided tour.</div>
       </div>
     </div>
   </section>
@@ -1922,15 +2333,15 @@
         <p>Built as a hackathon submission for the SpectoV WEB DEVELOPMENT track (SNH-WD-02). Questions about the architecture, demo, or codebase — reach out.</p>
         <div class="contact-links">
           <a href="mailto:taruneswar2020@gmail.com" class="contact-link" aria-label="Send email">
-            <span class="contact-link-icon">@</span>
+            <span class="contact-link-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
             taruneswar2020@gmail.com
           </a>
           <a href="tel:+916361048435" class="contact-link" aria-label="Call phone number">
-            <span class="contact-link-icon">#</span>
+            <span class="contact-link-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
             +91 63610 48435
           </a>
           <a href="https://github.com/TarunMrthy" class="contact-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
-            <span class="contact-link-icon">gh</span>
+            <span class="contact-link-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></span>
             github.com/TarunMrthy
           </a>
         </div>
@@ -1953,7 +2364,7 @@
             <textarea class="form-textarea" id="msgInput" placeholder="What would you like to know?" required></textarea>
             <div class="form-error" id="msgError">Message cannot be empty.</div>
           </div>
-          <button type="submit" class="btn-primary" style="width:100%">Send message</button>
+          <button type="submit" id="contactSubmitBtn" class="btn-primary" style="width:100%">Send message</button>
           <div class="form-success" id="formSuccess">Message sent. I'll get back to you within 24 hours.</div>
         </form>
       </div>
@@ -1991,6 +2402,7 @@
         <div class="footer-col-title">Navigation</div>
         <ul class="footer-links">
           <li><a href="#home" onclick="goHome()">Home</a></li>
+          <li><a href="#features">Features</a></li>
           <li><a href="#how-it-works">How it works</a></li>
           <li><a href="#stack">Stack</a></li>
           <li><a href="#build-plan">Build plan</a></li>
@@ -2008,17 +2420,36 @@
           <li><button type="button" class="footer-link-btn" id="replayTourLink" onclick="replayOnboardingTour()">Replay tour</button></li>
         </ul>
       </div>
+
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <ul class="footer-links">
+          <li><button type="button" class="footer-link-btn" id="privacyLink" onclick="openLegalModal('privacy')">Privacy policy</button></li>
+          <li><button type="button" class="footer-link-btn" id="termsLink" onclick="openLegalModal('terms')">Terms of use</button></li>
+          <li><a href="mailto:taruneswar2020@gmail.com">Data inquiry</a></li>
+        </ul>
+      </div>
     </div>
 
     <div class="footer-bottom">
       <span class="footer-copy">&copy; 2026 Tarun E — MVJ College of Engineering. All rights reserved.</span>
       <div class="footer-badges">
         <span class="badge">SNH-WD-02</span>
-        <span class="badge">SpectoV Hackathon</span>
+        <span class="badge">SpectoV SNH'26</span>
       </div>
     </div>
   </div>
 </footer>
+
+<div class="legal-modal-backdrop" id="legalModalBackdrop" onclick="closeLegalModal(event)">
+  <div class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="legal-modal-head">
+      <h3 class="legal-modal-title" id="legalModalTitle"></h3>
+      <button type="button" class="query-close" onclick="closeLegalModal()" aria-label="Close legal dialog">&times;</button>
+    </div>
+    <p class="legal-modal-body" id="legalModalBody"></p>
+  </div>
+</div>
 
 <script>
   const INTENTS = {
@@ -2446,7 +2877,7 @@
     kpi: function () {
       return `
         <div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+          <div class="kpi-grid">
             <div>
               <div class="widget-val">$${currentMetrics.revenueM}M</div>
               <div class="widget-delta up">+8.3% MTD</div>
@@ -2499,13 +2930,13 @@
     },
     root_cause: function () {
       return `
-        <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px;">
+        <div class="bar-rows">
           ${[['Insufficient funds','47%',47],['Card expired','28%',28],['Network timeout','16%',16],['Fraud blocked','9%',9]].map(function (row) {
-            const txCount = Math.max(1, Math.round(currentMetrics.failures * (row[2] / 100)));
             return `
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-2);margin-bottom:3px;"><span>${row[0]}</span><span style="font-family:var(--font-mono);color:var(--danger)">${txCount} tx · ${row[1]}</span></div>
-              <div style="background:var(--surface-3);height:3px;border-radius:1px;"><div style="background:var(--danger);width:${row[2]}%;height:100%;border-radius:1px;"></div></div>
+            <div class="bar-row">
+              <span class="bar-row-label">${row[0]}</span>
+              <div class="bar-row-track"><div class="bar-row-fill danger" style="width:${row[2]}%;"></div></div>
+              <span class="bar-row-val danger">${row[1]}</span>
             </div>`;
           }).join('')}
         </div>`;
@@ -2522,13 +2953,13 @@
         ['Paid', 18, paid]
       ];
       return `
-        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+        <div class="bar-rows">
           ${rows.map(function (r) {
             return `
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:0.72rem;color:var(--text-2);width:68px;flex-shrink:0;">${r[0]}</span>
-              <div style="flex:1;background:var(--surface-3);height:3px;border-radius:1px;"><div style="background:var(--accent-ink);opacity:0.65;width:${r[1]}%;height:100%;border-radius:1px;"></div></div>
-              <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-2);width:48px;text-align:right;">${r[2].toLocaleString()}</span>
+            <div class="bar-row">
+              <span class="bar-row-label">${r[0]}</span>
+              <div class="bar-row-track"><div class="bar-row-fill accent" style="width:${r[1]}%;"></div></div>
+              <span class="bar-row-val">${r[2].toLocaleString()}</span>
             </div>`;
           }).join('')}
         </div>`;
@@ -2537,13 +2968,13 @@
       const authSpikes = scaledValue(38, rangeObj, 1);
       const trafficDelta = Math.max(12, Math.round(40 * Math.max(0.45, (rangeObj.days || 30) / 30)));
       return `
-        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+        <div class="event-list">
           ${[['14:32','Payment gateway degraded (' + currentMetrics.failures + ' fails)','danger'],['13:11','Spike in failed auths (' + authSpikes + ' alerts)','danger'],['11:45','Deploy v2.4.1 (' + rangeObj.label + ')','ok'],['09:20','Traffic +' + trafficDelta + '% above normal','warning']].map(function (ev) {
             return `
-            <div style="display:flex;gap:10px;align-items:flex-start;">
-              <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-3);flex-shrink:0;padding-top:1px;">${ev[0]}</span>
-              <div style="width:5px;height:5px;border-radius:50%;background:var(--${ev[2] === 'ok' ? 'success' : ev[2] === 'warning' ? 'warning' : 'danger'});flex-shrink:0;margin-top:5px;"></div>
-              <span style="font-size:0.75rem;color:var(--text-2);">${ev[1]}</span>
+            <div class="event-row">
+              <span class="event-time">${ev[0]}</span>
+              <span class="event-pip" style="background:var(--${ev[2] === 'ok' ? 'ok' : ev[2] === 'warning' ? 'warning' : 'danger'});"></span>
+              <span class="event-text">${ev[1]}</span>
             </div>`;
           }).join('')}
         </div>`;
@@ -2567,7 +2998,7 @@
     const isPrimary = effectiveCls.includes('primary');
     const isSpan = effectiveCls.includes('span-2') && !comparisonState;
     const isSecondary = effectiveCls.includes('secondary');
-    const dotClass = (id === 'kpi') ? 'status-dot ok' : 'status-dot';
+    const dotClass = (id === 'kpi' || id === 'revenue' || id === 'funnel') ? 'status-dot ok' : 'status-dot';
 
     let anomalyMsg = null;
     let shouldPulse = false;
@@ -2602,14 +3033,14 @@
       : '';
 
     return `
-      <div class="widget ${isPrimary ? 'primary' : ''} ${isSecondary ? 'secondary' : ''} ${isSpan ? 'span-2' : ''} ${isPinned ? 'pinned' : ''} ${anomalyMsg ? 'anomaly-border' : ''} ${shouldPulse ? 'anomaly-pulse' : ''}" id="w-${id}">
+      <div class="widget ${isPrimary ? 'primary' : ''} ${isSecondary ? 'secondary' : ''} ${isSpan ? 'span-2' : ''} ${isPinned ? 'pinned' : ''} ${anomalyMsg ? 'anomaly-border' : ''} ${shouldPulse ? 'anomaly-pulse' : ''} morph-init" id="w-${id}">
         <div>
           <div class="widget-label">
             <span>${WIDGET_TITLES[id]}</span>
             <span class="widget-head-right">
               <button type="button" class="widget-action-btn ${hasSavedNote ? 'has-note' : ''}" data-note-btn="${id}" onclick="toggleWidgetNote('${id}')" aria-label="Toggle note for ${WIDGET_TITLES[id]}" title="Add or view note">${noteSvg}</button>
               <button type="button" class="pin-btn ${isPinned ? 'pinned' : ''}" onclick="togglePinWidget('${id}')" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${WIDGET_TITLES[id]}" title="${isPinned ? 'Unpin widget' : 'Pin widget'}">${pinSvg}</button>
-              ${(id === 'kpi' || id === 'failed_tx') ? `<span class="${dotClass}"></span>` : ''}
+              <span class="${dotClass}"></span>
             </span>
           </div>
           ${WIDGETS[id](rangeObj)}
@@ -2660,6 +3091,18 @@
     grid.innerHTML = order.map(function (id) {
       return buildWidgetCard(id, intent.layout[id], dateRange);
     }).join('');
+
+    const cards = grid.querySelectorAll('.widget.morph-init');
+    if (opts.immediate) {
+      cards.forEach(function (el) { el.classList.remove('morph-init'); });
+    } else if (typeof requestAnimationFrame === 'function') {
+      void grid.offsetWidth;
+      requestAnimationFrame(function () {
+        cards.forEach(function (el) { el.classList.remove('morph-init'); });
+      });
+    } else {
+      cards.forEach(function (el) { el.classList.remove('morph-init'); });
+    }
 
     updateMorphStatus(intent.baseLabel);
     updateChipsHighlight(resolvedKey);
@@ -2846,15 +3289,45 @@
     showToast('Switched to: ' + info.name, 'success');
   }
 
-  function handleIntent() {
-    closeAutocomplete();
-    const input = document.getElementById('intentInput');
-    const val = input.value.trim();
-    if (!val) {
-      showToast('Type a goal first — e.g. "failed transactions today"', 'error');
-      return;
+  let autoDemoIdleTimer = null;
+  let autoDemoCycleTimer = null;
+  let autoDemoActive = false;
+  let autoDemoIndex = 0;
+
+  function stopAutoDemo() {
+    if (autoDemoIdleTimer) {
+      clearTimeout(autoDemoIdleTimer);
+      autoDemoIdleTimer = null;
+    }
+    if (autoDemoCycleTimer) {
+      clearInterval(autoDemoCycleTimer);
+      autoDemoCycleTimer = null;
+    }
+    autoDemoActive = false;
+  }
+
+  function startAutoDemoCycle() {
+    const cycleIntents = ['investigate_failures', 'compare_revenue', 'user_funnel', 'overview'];
+    const cycleConfidences = [96, 94, 92, 100];
+    autoDemoActive = true;
+
+    function tickAutoDemo() {
+      if (!autoDemoActive) return;
+      const idx = autoDemoIndex % cycleIntents.length;
+      const key = cycleIntents[idx];
+      autoDemoIndex += 1;
+      closeQueryAnswer();
+      updateConfidenceUI({ confidence: cycleConfidences[idx], alt1: 'investigate_failures', alt2: 'compare_revenue' });
+      renderDashboard(key, { skipHistory: true, skipHash: true, skipBroadcast: true });
     }
 
+    tickAutoDemo();
+    autoDemoCycleTimer = setInterval(tickAutoDemo, 2500);
+  }
+
+  let intentRunTimer = null;
+
+  function executeIntent(val) {
     if (isQueryIntent(val)) {
       showQueryAnswer(val);
       return;
@@ -2876,15 +3349,66 @@
     showToast('Interface restructured for: ' + val.slice(0, 40), 'success');
   }
 
-  function setIntent(text) {
+  function handleIntent(opts) {
+    stopAutoDemo();
+    closeAutocomplete();
+    const input = document.getElementById('intentInput');
+    const runBtn = document.getElementById('runIntentBtn');
+    const val = input.value.trim();
+    if (!val) {
+      showToast('Type a goal first — e.g. "failed transactions today"', 'error');
+      return;
+    }
+
+    if (opts && opts.immediate) {
+      executeIntent(val);
+      return;
+    }
+
+    if (intentRunTimer) clearTimeout(intentRunTimer);
+    if (runBtn) {
+      runBtn.textContent = '...';
+      runBtn.disabled = true;
+    }
+
+    intentRunTimer = setTimeout(function () {
+      intentRunTimer = null;
+      if (runBtn) {
+        runBtn.textContent = 'run';
+        runBtn.disabled = false;
+      }
+      executeIntent(val);
+    }, 200);
+  }
+
+  function setIntent(text, btnEl) {
+    stopAutoDemo();
+    if (btnEl) {
+      btnEl.classList.add('is-pressed');
+      setTimeout(function () { btnEl.classList.remove('is-pressed'); }, 100);
+    }
     document.getElementById('intentInput').value = text;
     handleIntent();
+  }
+
+  let copyResetTimer = null;
+
+  function setCopyButtonFeedback() {
+    const btn = document.getElementById('copyLinkBtn');
+    if (!btn) return;
+    btn.textContent = 'Copied';
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(function () {
+      btn.textContent = 'Copy link';
+      copyResetTimer = null;
+    }, 1500);
   }
 
   function copyShareLink() {
     const url = window.location.href;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () {
+        setCopyButtonFeedback();
         showToast('Link copied to clipboard.', 'success');
       }).catch(function () {
         fallbackCopyText(url);
@@ -2903,18 +3427,28 @@
     ta.select();
     try { document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
+    setCopyButtonFeedback();
     showToast('Link copied to clipboard.', 'success');
   }
 
   function exportPdfReport() {
+    const btn = document.getElementById('exportPdfBtn');
     const label = comparisonState
       ? 'Comparison: ' + INTENTS[comparisonState.a].name + ' vs ' + INTENTS[comparisonState.b].name
       : formatStatusLabel(INTENTS[currentIntent] ? INTENTS[currentIntent].baseLabel : currentIntent);
     document.getElementById('printIntentLabel').textContent = label;
     document.getElementById('printTimestamp').textContent = 'Exported: ' + new Date().toLocaleString();
+    if (btn) {
+      btn.textContent = 'Preparing...';
+      btn.disabled = true;
+    }
     showToast('Preparing PDF export...', 'success');
     setTimeout(function () {
       window.print();
+      if (btn) {
+        btn.textContent = 'Export PDF';
+        btn.disabled = false;
+      }
     }, 400);
   }
 
@@ -3317,7 +3851,10 @@
     }
 
     const controls = form.querySelectorAll('input, textarea, button');
+    const submitBtn = document.getElementById('contactSubmitBtn');
     controls.forEach(function (el) { el.disabled = true; });
+    if (submitBtn) submitBtn.textContent = 'Sending...';
+    const minDelay = new Promise(function (resolve) { setTimeout(resolve, 800); });
 
     try {
       let delivered = false;
@@ -3345,15 +3882,44 @@
         delivered = res.ok;
       }
 
+      await minDelay;
+
       if (delivered) {
+        if (submitBtn) submitBtn.textContent = 'Send message';
         document.getElementById('formSuccess').classList.add('visible');
         showToast('Message sent successfully.', 'success');
         return;
       }
-    } catch (err) {}
+    } catch (err) {
+      await minDelay;
+    }
 
     controls.forEach(function (el) { el.disabled = false; });
+    if (submitBtn) submitBtn.textContent = 'Send message';
     showToast('Server unavailable — please email taruneswar2020@gmail.com directly.', 'error');
+  }
+
+  function openLegalModal(kind) {
+    const backdrop = document.getElementById('legalModalBackdrop');
+    const titleEl = document.getElementById('legalModalTitle');
+    const bodyEl = document.getElementById('legalModalBody');
+    if (!backdrop || !titleEl || !bodyEl) return;
+    if (kind === 'terms') {
+      titleEl.textContent = 'Terms of Use';
+      bodyEl.textContent = 'Reframe is an open hackathon prototype submitted for SpectoV SNH\'26 (SNH-WD-02). Analytics figures shown in the interactive demo are synthetic sample metrics provided solely to demonstrate intent-driven UI restructuring.';
+    } else {
+      titleEl.textContent = 'Privacy Policy';
+      bodyEl.textContent = 'Reframe runs locally in your browser without third-party trackers or ad scripts. Pinned widgets, theme preference, date range, and widget notes are stored solely in browser localStorage. Contact form submissions are transmitted only to deliver your inquiry.';
+    }
+    backdrop.classList.add('open');
+  }
+
+  function closeLegalModal(e) {
+    const backdrop = document.getElementById('legalModalBackdrop');
+    if (!backdrop) return;
+    if (!e || e.target === backdrop) {
+      backdrop.classList.remove('open');
+    }
   }
 
   function goHome() {
@@ -3418,6 +3984,10 @@
       e.preventDefault();
       document.getElementById('intentInput').focus();
       return;
+    }
+
+    if (e.key === 'Escape') {
+      closeLegalModal();
     }
 
     if (e.key === 'Escape' && document.activeElement === document.getElementById('intentInput')) {
@@ -3485,7 +4055,7 @@
     loadDateRange();
     computeMetrics(dateRange, 1);
 
-    if (window.innerWidth <= 900) {
+    if (window.innerWidth <= 1024) {
       document.getElementById('historySidebar').classList.add('collapsed');
     }
 
@@ -3497,11 +4067,20 @@
       renderComparisonMode(hashIntent.a, hashIntent.b, { skipHash: true });
       updateConfidenceUI({ confidence: 90, alt1: hashIntent.a, alt2: hashIntent.b });
     } else if (hashIntent && hashIntent.type === 'single') {
-      renderDashboard(hashIntent.key, { skipHash: true });
+      renderDashboard(hashIntent.key, { skipHash: true, immediate: true });
       updateConfidenceUI({ confidence: 92, alt1: 'overview', alt2: 'compare_revenue' });
     } else {
-      renderDashboard('overview', { skipHash: true });
+      renderDashboard('overview', { skipHash: true, immediate: true });
       updateConfidenceUI({ confidence: 100, alt1: 'investigate_failures', alt2: 'compare_revenue' });
+      autoDemoIdleTimer = setTimeout(startAutoDemoCycle, 4000);
+    }
+
+    ['pointerdown', 'keydown', 'input'].forEach(function (evtName) {
+      document.addEventListener(evtName, stopAutoDemo, { passive: true });
+    });
+    const demoEl = document.getElementById('demo');
+    if (demoEl) {
+      demoEl.addEventListener('focusin', stopAutoDemo, { passive: true });
     }
 
     renderSessionAnalytics();

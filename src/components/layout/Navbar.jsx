@@ -56,18 +56,6 @@ export default function Navbar({ onGoHome, onScrollToDemo }) {
             </li>
             <li>
               <a
-                href="/#build-plan"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onGoHome('#build-plan');
-                }}
-                className="text-[var(--text-2)] hover:text-[var(--text-1)] no-underline text-[0.875rem] px-3 py-1.5 rounded-[4px] transition-colors"
-              >
-                Build plan
-              </a>
-            </li>
-            <li>
-              <a
                 href="/#contact"
                 onClick={(e) => {
                   e.preventDefault();
@@ -142,16 +130,6 @@ export default function Navbar({ onGoHome, onScrollToDemo }) {
             className="text-[var(--text-2)] hover:text-[var(--text-1)] no-underline text-[0.9rem] py-2.5 border-b border-[var(--border-2)]"
           >
             Stack
-          </a>
-          <a
-            href="/#build-plan"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('#build-plan');
-            }}
-            className="text-[var(--text-2)] hover:text-[var(--text-1)] no-underline text-[0.9rem] py-2.5 border-b border-[var(--border-2)]"
-          >
-            Build plan
           </a>
           <a
             href="/#contact"

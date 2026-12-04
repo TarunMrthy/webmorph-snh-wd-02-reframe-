@@ -5,7 +5,6 @@ import LayoutInspectorDrawer from './components/dashboard/LayoutInspectorDrawer'
 import WorkspaceOverlay from './components/dashboard/WorkspaceOverlay';
 import Footer from './components/layout/Footer';
 import Navbar from './components/layout/Navbar';
-import BuildPlanSection from './components/sections/BuildPlanSection';
 import ContactSection from './components/sections/ContactSection';
 import HeroSection from './components/sections/HeroSection';
 import HowItWorksSection from './components/sections/HowItWorksSection';
@@ -20,7 +19,6 @@ const VALID_HASHES = new Set([
   '#home',
   '#how-it-works',
   '#stack',
-  '#build-plan',
   '#demo',
   '#contact',
 ]);
@@ -205,7 +203,6 @@ export default function App() {
             <HeroSection onScrollToDemo={handleScrollToDemo} />
             <HowItWorksSection />
             <TechStackSection />
-            <BuildPlanSection />
             <ContactSection />
           </main>
         )}

@@ -71,18 +71,6 @@ export default function Footer({ onGoHome, onScrollToDemo, onNavigate }) {
               </li>
               <li>
                 <a
-                  href="/#build-plan"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onGoHome('#build-plan');
-                  }}
-                  className="text-[var(--text-3)] hover:text-[var(--text-2)] no-underline text-[0.8rem] transition-colors"
-                >
-                  Build plan
-                </a>
-              </li>
-              <li>
-                <a
                   href="/#contact"
                   onClick={(e) => {
                     e.preventDefault();
@@ -121,24 +109,6 @@ export default function Footer({ onGoHome, onScrollToDemo, onNavigate }) {
                   className="text-[var(--text-3)] hover:text-[var(--text-2)] no-underline text-[0.8rem] transition-colors"
                 >
                   Live demo
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#stack"
-                  onClick={() => onGoHome('#stack')}
-                  className="text-[var(--text-3)] hover:text-[var(--text-2)] no-underline text-[0.8rem] transition-colors"
-                >
-                  Architecture
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#contact"
-                  onClick={() => onGoHome('#contact')}
-                  className="text-[var(--text-3)] hover:text-[var(--text-2)] no-underline text-[0.8rem] transition-colors"
-                >
-                  Report a bug
                 </a>
               </li>
             </ul>

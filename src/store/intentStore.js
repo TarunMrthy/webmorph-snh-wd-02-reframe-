@@ -298,9 +298,7 @@ export const useIntentStore = create((set, get) => ({
       };
     });
 
-    if (result.networkError) {
-      get().showToast('Could not reach the server. Check your connection.', 'error');
-    } else if (result.rateLimited) {
+    if (result.rateLimited) {
       get().showToast(result.errorMessage, 'error');
     } else if (!skipToast) {
       get().showToast(`Interface restructured for: ${trimmed.slice(0, 40)}`, 'success');
@@ -410,11 +408,6 @@ export const useIntentStore = create((set, get) => ({
       recordUndo: false,
     });
 
-    if (feedbackRes?.networkError) {
-      get().showToast('Could not reach the server. Check your connection.', 'error');
-      return;
-    }
-
     const label = widgetId ? WIDGET_LABELS[widgetId] || widgetId : 'all widgets';
     const actionMsg =
       action === 'pin'
@@ -424,7 +417,10 @@ export const useIntentStore = create((set, get) => ({
           : widgetId
             ? `Reset feedback for ${label}`
             : `Reset feedback biases for ${intent}`;
-    get().showToast(actionMsg, 'success');
+    get().showToast(
+      feedbackRes?.networkError ? `${actionMsg} (saved locally)` : actionMsg,
+      'success'
+    );
   },
 
   submitFeedback: async (widgetId, action) => {
