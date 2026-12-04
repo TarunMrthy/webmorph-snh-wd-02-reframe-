@@ -265,10 +265,13 @@ export function scoreAndRankWidgets(intent, focusMode = false, biases = {}) {
         primaryCount += 1;
       } else if (bias < 0) {
         layout[wid] = 'hidden';
-      } else if (primaryCount < 3 && (score >= 62 || bias > 0)) {
+      } else if (bias > 0) {
         layout[wid] = 'primary';
         primaryCount += 1;
-      } else if (secondaryCount < 2 && (score >= 34 || bias > 0)) {
+      } else if (primaryCount < 3 && score >= 62) {
+        layout[wid] = 'primary';
+        primaryCount += 1;
+      } else if (secondaryCount < 2 && score >= 34) {
         layout[wid] = 'secondary';
         secondaryCount += 1;
       } else {
@@ -308,6 +311,8 @@ export function interpretIntentLocally(query, focusMode = false, biases = {}) {
   };
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 function deriveOrderFromScores(scores, layout) {
   if (scores && typeof scores === 'object') {
     return Object.keys(scores).sort((a, b) => (scores[b]?.score || 0) - (scores[a]?.score || 0));
@@ -324,7 +329,7 @@ export async function interpretIntentApi({
   const timeoutId = setTimeout(() => controller.abort(), 1500);
 
   try {
-    const res = await fetch('/api/interpret-intent', {
+    const res = await fetch(`${API_BASE}/api/interpret-intent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query: String(query || '').slice(0, 200), focusMode }),
@@ -367,7 +372,7 @@ export async function postFeedbackApi({ intent, widgetId, action }) {
   const timeoutId = setTimeout(() => controller.abort(), 1200);
 
   try {
-    const res = await fetch('/api/feedback', {
+    const res = await fetch(`${API_BASE}/api/feedback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ intent, widgetId, action }),
@@ -430,7 +435,7 @@ export async function submitContactApi(payload) {
   const timeoutId = setTimeout(() => controller.abort(), 4500);
 
   try {
-    const res = await fetch('/api/contact', {
+    const res = await fetch(`${API_BASE}/api/contact`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

@@ -314,10 +314,13 @@ def score_and_rank_widgets(
                 primary_count += 1
             elif bias < 0:
                 layout[wid] = "hidden"
-            elif primary_count < 3 and (score >= 62 or bias > 0):
+            elif bias > 0:
                 layout[wid] = "primary"
                 primary_count += 1
-            elif secondary_count < 2 and (score >= 34 or bias > 0):
+            elif primary_count < 3 and score >= 62:
+                layout[wid] = "primary"
+                primary_count += 1
+            elif secondary_count < 2 and score >= 34:
                 layout[wid] = "secondary"
                 secondary_count += 1
             else:
