@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import OnboardingTour from './components/common/OnboardingTour';
 import Toast from './components/common/Toast';
 import LayoutInspectorDrawer from './components/dashboard/LayoutInspectorDrawer';
 import WorkspaceOverlay from './components/dashboard/WorkspaceOverlay';
@@ -75,6 +76,20 @@ export default function App() {
   const workspaceOpen = useIntentStore((s) => s.workspaceOpen);
   const setNotFound = useIntentStore((s) => s.setNotFound);
   const setWorkspaceOpen = useIntentStore((s) => s.setWorkspaceOpen);
+  const applyHashIntent = useIntentStore((s) => s.applyHashIntent);
+  const initSyncChannel = useIntentStore((s) => s.initSyncChannel);
+  const startOnboardingIfNew = useIntentStore((s) => s.startOnboardingIfNew);
+
+  useEffect(() => {
+    const cleanupSync = initSyncChannel();
+    const timer = setTimeout(() => {
+      startOnboardingIfNew();
+    }, 650);
+    return () => {
+      cleanupSync();
+      clearTimeout(timer);
+    };
+  }, [initSyncChannel, startOnboardingIfNew]);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -84,6 +99,7 @@ export default function App() {
       if (path === '/workspace') {
         setActivePage('home');
         useIntentStore.setState({ workspaceOpen: true, notFound: false });
+        if (hash.startsWith('#intent=')) applyHashIntent();
         return;
       }
 
@@ -106,6 +122,12 @@ export default function App() {
       }
 
       setActivePage('home');
+      if (hash.startsWith('#intent=')) {
+        useIntentStore.setState({ workspaceOpen: false, notFound: false });
+        applyHashIntent();
+        return;
+      }
+
       useIntentStore.setState({
         workspaceOpen: false,
         notFound: Boolean(hash && !VALID_HASHES.has(hash)),
@@ -119,7 +141,7 @@ export default function App() {
       window.removeEventListener('hashchange', syncRoute);
       window.removeEventListener('popstate', syncRoute);
     };
-  }, []);
+  }, [applyHashIntent]);
 
   useEffect(() => {
     if (notFound) {
@@ -183,6 +205,7 @@ export default function App() {
       <div className="min-h-screen flex flex-col">
         <Navbar onGoHome={handleGoHome} onScrollToDemo={handleScrollToDemo} />
         <Toast />
+        <OnboardingTour />
         <WorkspaceOverlay />
         <LayoutInspectorDrawer />
 

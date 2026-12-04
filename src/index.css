@@ -5,6 +5,7 @@
   --surface: #111111;
   --surface-2: #1C1C1C;
   --surface-3: #282828;
+  --nav-bg: rgba(8, 8, 8, 0.92);
   --accent: #E8E0D0;
   --accent-dim: rgba(232, 224, 208, 0.08);
   --accent-border: rgba(232, 224, 208, 0.25);
@@ -20,6 +21,26 @@
   --font-display: 'Instrument Serif', Georgia, serif;
   --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
+}
+
+:root[data-theme="light"] {
+  --base: #F4F1EC;
+  --surface: #EDEAE3;
+  --surface-2: #E4E0D8;
+  --surface-3: #D8D3C8;
+  --nav-bg: rgba(244, 241, 236, 0.94);
+  --accent: #2E261C;
+  --accent-dim: rgba(46, 38, 28, 0.08);
+  --accent-border: rgba(46, 38, 28, 0.28);
+  --accent-label: #6A5D4D;
+  --text-1: #1A1A1A;
+  --text-2: #4A4A4A;
+  --text-3: #76766E;
+  --border: #C8C4BC;
+  --border-2: #D8D4CC;
+  --danger: #A63A3A;
+  --warning: #8C6416;
+  --success: #2E6B38;
 }
 
 *, *::before, *::after {
@@ -56,13 +77,13 @@ body {
 
 @keyframes borderPromotePulse {
   0% {
-    box-shadow: inset 3px 0 0 #E8E0D0, 0 0 0 0 rgba(232, 224, 208, 0.3);
+    box-shadow: inset 3px 0 0 var(--accent), 0 0 0 0 var(--accent-border);
   }
   50% {
-    box-shadow: inset 3px 0 0 #E8E0D0, 0 0 18px 0 rgba(232, 224, 208, 0.14);
+    box-shadow: inset 3px 0 0 var(--accent), 0 0 18px 0 var(--accent-dim);
   }
   100% {
-    box-shadow: inset 2px 0 0 #E8E0D0, 0 0 0 0 rgba(232, 224, 208, 0);
+    box-shadow: inset 2px 0 0 var(--accent), 0 0 0 0 transparent;
   }
 }
 
@@ -94,6 +115,64 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-3);
+}
+
+.print-only-header {
+  display: none;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 16px !important;
+  }
+  nav,
+  footer,
+  #how-it-works,
+  #stack,
+  #contact,
+  #toast,
+  .no-print,
+  button {
+    display: none !important;
+  }
+  .print-only-header {
+    display: block !important;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #222222;
+  }
+  #home {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+  #home > :first-child {
+    display: none !important;
+  }
+  #demo {
+    border: none !important;
+    background: #ffffff !important;
+  }
+  [data-widget-id] {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #999999 !important;
+    opacity: 1 !important;
+    break-inside: avoid;
+  }
+  [data-widget-id] * {
+    color: #000000 !important;
+  }
+  .note-print-only.has-saved-note {
+    display: block !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

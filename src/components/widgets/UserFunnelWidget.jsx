@@ -1,14 +1,22 @@
 import React from 'react';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { DATE_RANGE_PRESETS } from '../../engine/intentClassifier';
 import { funnelStages } from '../../data/mockData';
+import { useIntentStore } from '../../store/intentStore';
 import WidgetHeader from './WidgetHeader';
 
 export default function UserFunnelWidget({ tier = 'secondary', fullWorkspace = false }) {
+  const dateRangePreset = useIntentStore((s) => s.dateRangePreset);
   const isPrimary = tier === 'primary';
+  const factor = Math.max(0.14, (DATE_RANGE_PRESETS[dateRangePreset] || DATE_RANGE_PRESETS['30d']).factor);
+  const scaledStages = funnelStages.map((s) => ({
+    ...s,
+    count: Math.max(10, Math.round(s.count * factor)),
+  }));
 
-  const biggestDrop = funnelStages.reduce(
+  const biggestDrop = scaledStages.reduce(
     (worst, stage) => (stage.dropOffPct < worst.dropOffPct ? stage : worst),
-    funnelStages[0]
+    scaledStages[0]
   );
 
   return (
@@ -28,11 +36,11 @@ export default function UserFunnelWidget({ tier = 'secondary', fullWorkspace = f
           <div className="h-[118px] w-full mt-1 mb-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={funnelStages}
+                data={scaledStages}
                 layout="vertical"
                 margin={{ top: 2, right: 16, left: 6, bottom: 2 }}
               >
-                <XAxis type="number" hide domain={[0, 13000]} />
+                <XAxis type="number" hide domain={[0, scaledStages[0].count * 1.05]} />
                 <YAxis
                   type="category"
                   dataKey="stage"
@@ -54,8 +62,8 @@ export default function UserFunnelWidget({ tier = 'secondary', fullWorkspace = f
                   formatter={(val) => [val.toLocaleString(), 'Users']}
                 />
                 <Bar dataKey="count" radius={[0, 3, 3, 0]} barSize={14}>
-                  {funnelStages.map((entry, idx) => (
-                    <Cell key={entry.stage} fill="#E8E0D0" fillOpacity={1 - idx * 0.18} />
+                  {scaledStages.map((entry, idx) => (
+                    <Cell key={entry.stage} fill="var(--accent)" fillOpacity={1 - idx * 0.18} />
                   ))}
                 </Bar>
               </BarChart>
@@ -72,7 +80,7 @@ export default function UserFunnelWidget({ tier = 'secondary', fullWorkspace = f
       )}
 
       <div className="flex flex-col gap-[6px] mt-1">
-        {funnelStages.map((row) => (
+        {scaledStages.map((row) => (
           <div key={row.stage} className="flex items-center gap-2.5">
             <span className="text-[0.72rem] text-[var(--text-2)] w-[68px] shrink-0">
               {row.stage}

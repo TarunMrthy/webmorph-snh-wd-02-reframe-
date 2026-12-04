@@ -1,5 +1,5 @@
 import React from 'react';
-import { EyeOff, Pin, RotateCcw } from 'lucide-react';
+import { EyeOff, Pencil, Pin, RotateCcw } from 'lucide-react';
 import { useIntentStore } from '../../store/intentStore';
 
 export default function WidgetHeader({
@@ -14,12 +14,15 @@ export default function WidgetHeader({
   const scores = useIntentStore((s) => s.scores);
   const pinnedWidgets = useIntentStore((s) => s.pinnedWidgets);
   const dismissedWidgets = useIntentStore((s) => s.dismissedWidgets);
+  const widgetNotes = useIntentStore((s) => s.widgetNotes);
   const sendFeedback = useIntentStore((s) => s.sendFeedback);
+  const toggleWidgetNote = useIntentStore((s) => s.toggleWidgetNote);
 
   const scoreObj = scores?.[widgetId];
   const isPinned = pinnedWidgets.includes(widgetId) || (scoreObj?.user_feedback_bias || 0) > 0;
   const isDismissed =
     dismissedWidgets.includes(widgetId) || (scoreObj?.user_feedback_bias || 0) < 0;
+  const hasSavedNote = Boolean(String(widgetNotes?.[widgetId] || '').trim());
 
   const btnSizing = focusMode ? 'min-w-[34px] min-h-[34px] p-1.5' : 'p-1';
 
@@ -50,25 +53,44 @@ export default function WidgetHeader({
             {scoreObj.score}
           </span>
         )}
-        {fullWorkspace && (
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                sendFeedback(widgetId, isPinned ? 'reset' : 'pin');
-              }}
-              title={isPinned ? 'Unpin widget' : 'Pin widget (+25 priority)'}
-              aria-label={isPinned ? `Unpin ${title}` : `Pin ${title}`}
-              aria-pressed={isPinned}
-              className={`${btnSizing} rounded border transition-colors cursor-pointer ${
-                isPinned
-                  ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
-                  : 'border-[var(--border)] text-[var(--text-3)] hover:text-[var(--text-1)] hover:border-[var(--text-3)]'
-              }`}
-            >
-              <Pin className="w-3 h-3" />
-            </button>
+
+        <div className="flex items-center gap-1 no-print">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleWidgetNote(widgetId);
+            }}
+            title="Add or view investigation note"
+            aria-label={`Toggle note for ${title}`}
+            className={`${btnSizing} rounded border transition-colors cursor-pointer ${
+              hasSavedNote
+                ? 'border-[var(--accent-border)] bg-[var(--accent-dim)] text-[var(--accent)]'
+                : 'border-transparent text-[var(--text-3)] hover:text-[var(--text-1)] hover:border-[var(--border)]'
+            }`}
+          >
+            <Pencil className="w-3 h-3" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              sendFeedback(widgetId, isPinned ? 'reset' : 'pin');
+            }}
+            title={isPinned ? 'Unpin widget' : 'Pin widget (+25 priority)'}
+            aria-label={isPinned ? `Unpin ${title}` : `Pin ${title}`}
+            aria-pressed={isPinned}
+            className={`${btnSizing} rounded border transition-colors cursor-pointer ${
+              isPinned
+                ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
+                : 'border-transparent text-[var(--text-3)] hover:text-[var(--text-1)] hover:border-[var(--border)]'
+            }`}
+          >
+            <Pin className="w-3 h-3" />
+          </button>
+
+          {fullWorkspace && (
             <button
               type="button"
               onClick={(e) => {
@@ -85,8 +107,8 @@ export default function WidgetHeader({
             >
               {isDismissed ? <RotateCcw className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
             </button>
-          </div>
-        )}
+          )}
+        </div>
         {statusDot}
       </div>
     </div>

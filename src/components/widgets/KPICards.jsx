@@ -1,4 +1,5 @@
 import React from 'react';
+import { DATE_RANGE_PRESETS } from '../../engine/intentClassifier';
 import { baseKpis } from '../../data/mockData';
 import { useIntentStore } from '../../store/intentStore';
 import WidgetHeader from './WidgetHeader';
@@ -9,11 +10,18 @@ export default function KPICards({
   fullWorkspace = false,
 }) {
   const transactions = useIntentStore((s) => s.transactions);
+  const dateRangePreset = useIntentStore((s) => s.dateRangePreset);
   const isPrimary = tier === 'primary';
   const useFourColumns = isPrimary && (isSpan || fullWorkspace);
 
+  const rangeObj = DATE_RANGE_PRESETS[dateRangePreset] || DATE_RANGE_PRESETS['30d'];
   const unresolvedCount = transactions.filter((t) => t.status === 'failed').length;
-  const liveFailedCount = baseKpis.baselineDailyFailures + unresolvedCount;
+  const scaledFailures = Math.max(
+    unresolvedCount,
+    Math.round((baseKpis.baselineDailyFailures + unresolvedCount) * Math.max(0.4, rangeObj.factor))
+  );
+  const scaledRevenueM = (2.4 * Math.max(0.15, rangeObj.factor)).toFixed(2);
+  const scaledUsersK = (14.2 * Math.max(0.2, rangeObj.factor)).toFixed(1);
   const recoveredAmount = transactions
     .filter((t) => t.status !== 'failed')
     .reduce((sum, t) => sum + t.amount, 0);
@@ -21,16 +29,16 @@ export default function KPICards({
   const cards = [
     {
       id: 'mrr',
-      label: 'MTD Revenue',
-      value: baseKpis.revenueLabel,
-      delta: baseKpis.revenueDelta,
+      label: 'Period Revenue',
+      value: `$${scaledRevenueM}M`,
+      delta: `+8.3% (${rangeObj.label})`,
       tone: 'default',
       health: 'healthy',
     },
     {
       id: 'users',
       label: 'Active Users',
-      value: baseKpis.activeUsersLabel,
+      value: `${scaledUsersK}k`,
       delta: baseKpis.activeUsersDelta,
       tone: 'default',
       health: 'healthy',
@@ -45,8 +53,8 @@ export default function KPICards({
     },
     {
       id: 'failures',
-      label: 'Failed Today',
-      value: String(liveFailedCount),
+      label: `Failed (${rangeObj.label})`,
+      value: String(scaledFailures),
       delta: unresolvedCount === 0 ? 'all triaged' : `${unresolvedCount} unresolved`,
       tone: unresolvedCount === 0 ? 'success' : 'danger',
       health: unresolvedCount === 0 ? 'healthy' : 'alert',

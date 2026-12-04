@@ -288,6 +288,65 @@ export function scoreAndRankWidgets(intent, focusMode = false, biases = {}) {
   return { order: rankedIds, layout, scores, reasoning };
 }
 
+export const AUTOCOMPLETE_EXAMPLES = [
+  "Investigate today's failed transactions",
+  'Compare Q3 vs Q4 revenue',
+  'Analyze user funnel drop-off',
+  'Show dashboard overview',
+  'What caused the payment spike?',
+  "Show me today's anomalies",
+  'Compare failed transactions vs revenue',
+  'What was the highest revenue day?',
+];
+
+export const DATE_RANGE_PRESETS = {
+  today: { preset: 'today', label: 'today', days: 1, factor: 0.14 },
+  '7d': { preset: '7d', label: 'last 7 days', days: 7, factor: 0.45 },
+  '30d': { preset: '30d', label: 'last 30 days', days: 30, factor: 1.0 },
+};
+
+const QUERY_PREFIXES = ['what', 'how', 'why', 'when', 'which', 'who', 'is', 'are', 'show me the', 'tell me'];
+
+export function isQueryIntent(text) {
+  const lower = String(text || '').trim().toLowerCase();
+  return QUERY_PREFIXES.some((prefix) => lower === prefix || lower.startsWith(`${prefix} `));
+}
+
+export function answerNaturalQuery(text, { failedCount = 143, uptime = '98.1%' } = {}) {
+  const lower = String(text || '').toLowerCase();
+  if (lower.includes('highest revenue') || lower.includes('revenue')) {
+    return 'Highest revenue day this period was Thursday at $340K, 18% above weekly average, led by Q4 enterprise renewals.';
+  }
+  if (lower.includes('fail') || lower.includes('payment') || lower.includes('spike') || lower.includes('error')) {
+    return `${failedCount} transactions failed across gateway routes. Leading causes: insufficient funds (47%), expired cards (28%), and gateway timeouts (16%).`;
+  }
+  if (lower.includes('uptime') || lower.includes('gateway')) {
+    return `Gateway uptime is ${uptime} over the active window. One degradation event on Stripe US-East lasted 23 minutes.`;
+  }
+  if (lower.includes('user') || lower.includes('signup') || lower.includes('funnel') || lower.includes('drop')) {
+    return '14,200 active users this month. Biggest drop-off is at Sign-up (42% from Visited); activation stands at 31%.';
+  }
+  return "Try asking about 'failed transactions', 'highest revenue', 'gateway uptime', or 'user drop-off'.";
+}
+
+export function detectComparison(text) {
+  const lower = String(text || '').toLowerCase();
+  const separators = [' compared to ', ' versus ', ' vs '];
+  for (const sep of separators) {
+    const idx = lower.indexOf(sep);
+    if (idx !== -1) {
+      const leftText = text.slice(0, idx).trim();
+      const rightText = text.slice(idx + sep.length).trim();
+      const leftRes = classifyKeywords(leftText);
+      const rightRes = classifyKeywords(rightText);
+      if (leftRes.confidence > 0.5 && rightRes.confidence > 0.5 && leftRes.intent !== rightRes.intent) {
+        return { a: leftRes.intent, b: rightRes.intent };
+      }
+    }
+  }
+  return null;
+}
+
 export function interpretIntentLocally(query, focusMode = false, biases = {}) {
   const started = performance.now();
   const cleaned = (query || '').trim().slice(0, 200);
@@ -295,11 +354,14 @@ export function interpretIntentLocally(query, focusMode = false, biases = {}) {
   const meta = INTENT_METADATA[intent] || INTENT_METADATA.overview;
   const ranked = scoreAndRankWidgets(intent, focusMode, biases);
   const latencyMs = Math.max(0.8, Number((performance.now() - started).toFixed(2)));
+  const candidates = Object.keys(INTENT_METADATA).filter((k) => k !== intent);
 
   return {
     intent,
     label: meta.label,
     confidence,
+    alt1: candidates[0] || 'investigate_failures',
+    alt2: candidates[1] || 'compare_revenue',
     engine: 'local-fallback',
     latencyMs,
     workflowSteps: meta.workflowSteps,
@@ -311,7 +373,7 @@ export function interpretIntentLocally(query, focusMode = false, biases = {}) {
   };
 }
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const API_BASE = (import.meta.env?.VITE_API_URL || '').replace(/\/$/, '');
 
 function deriveOrderFromScores(scores, layout) {
   if (scores && typeof scores === 'object') {

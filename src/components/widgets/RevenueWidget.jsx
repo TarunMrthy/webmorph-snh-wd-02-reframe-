@@ -8,15 +8,20 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { DATE_RANGE_PRESETS } from '../../engine/intentClassifier';
 import { REVENUE_MINI_BARS, revenueSeries } from '../../data/mockData';
+import { useIntentStore } from '../../store/intentStore';
 import WidgetHeader from './WidgetHeader';
 
 export default function RevenueWidget({ tier = 'secondary', fullWorkspace = false }) {
   const [metricMode, setMetricMode] = useState('volume');
+  const dateRangePreset = useIntentStore((s) => s.dateRangePreset);
   const isPrimary = tier === 'primary';
 
-  const q3Total = revenueSeries.reduce((sum, item) => sum + item.q3Revenue, 0);
-  const q4Total = revenueSeries.reduce((sum, item) => sum + item.q4Revenue, 0);
+  const factor = (DATE_RANGE_PRESETS[dateRangePreset] || DATE_RANGE_PRESETS['30d']).factor;
+  const scaledRevenueLabel = `$${(2.4 * Math.max(0.15, factor)).toFixed(2)}M`;
+  const q3Total = Math.round(revenueSeries.reduce((sum, item) => sum + item.q3Revenue, 0) * Math.max(0.15, factor));
+  const q4Total = Math.round(revenueSeries.reduce((sum, item) => sum + item.q4Revenue, 0) * Math.max(0.15, factor));
   const avgGrowth = (
     revenueSeries.reduce((sum, item) => sum + item.growthPct, 0) / revenueSeries.length
   ).toFixed(1);
@@ -37,7 +42,7 @@ export default function RevenueWidget({ tier = 'secondary', fullWorkspace = fals
             }
           />
           <div className="font-display text-[1.5rem] leading-tight tracking-[-0.02em] text-[var(--text-1)]">
-            $2.4M
+            {scaledRevenueLabel}
           </div>
           <div className="font-mono-code text-[0.68rem] text-[var(--success)] mt-0.5">
             Q4 up {avgGrowth}% over Q3
@@ -104,7 +109,7 @@ export default function RevenueWidget({ tier = 'secondary', fullWorkspace = fals
         <div className="flex items-baseline justify-between flex-wrap gap-2">
           <div>
             <div className="font-display text-[1.5rem] leading-tight tracking-[-0.02em] text-[var(--text-1)]">
-              $2.4M
+              {scaledRevenueLabel}
             </div>
             <div className="font-mono-code text-[0.68rem] text-[var(--success)] mt-0.5">
               Q4 up {avgGrowth}% over Q3
@@ -123,7 +128,7 @@ export default function RevenueWidget({ tier = 'secondary', fullWorkspace = fals
               data={revenueSeries}
               margin={{ top: 6, right: 6, left: -20, bottom: 0 }}
             >
-              <CartesianGrid stroke="#181818" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="var(--border-2)" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="month"
                 tick={{ fill: '#8A8A8A', fontSize: 10, fontFamily: 'IBM Plex Mono' }}
@@ -137,26 +142,26 @@ export default function RevenueWidget({ tier = 'secondary', fullWorkspace = fals
                 tickFormatter={(v) => `$${v}k`}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(232, 224, 208, 0.06)' }}
+                cursor={{ fill: 'var(--accent-dim)' }}
                 contentStyle={{
-                  backgroundColor: '#111111',
-                  border: '1px solid #2A2A2A',
+                  backgroundColor: 'var(--surface)',
+                  border: '1px solid var(--border)',
                   borderRadius: '4px',
                   fontFamily: 'IBM Plex Mono',
                   fontSize: '11px',
-                  color: '#F5F0E8',
+                  color: 'var(--text-1)',
                 }}
                 formatter={(val, name) => [`$${val}k`, name]}
               />
-              <Bar dataKey="q3Revenue" name="Q3" fill="#282828" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="q4Revenue" name="Q4" fill="#E8E0D0" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="q3Revenue" name="Q3" fill="var(--surface-3)" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="q4Revenue" name="Q4" fill="var(--accent)" radius={[2, 2, 0, 0]} />
             </BarChart>
           ) : (
             <BarChart
               data={revenueSeries}
               margin={{ top: 6, right: 6, left: -24, bottom: 0 }}
             >
-              <CartesianGrid stroke="#181818" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="var(--border-2)" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="month"
                 tick={{ fill: '#8A8A8A', fontSize: 10, fontFamily: 'IBM Plex Mono' }}
@@ -170,18 +175,18 @@ export default function RevenueWidget({ tier = 'secondary', fullWorkspace = fals
                 tickFormatter={(v) => `${v}%`}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(232, 224, 208, 0.06)' }}
+                cursor={{ fill: 'var(--accent-dim)' }}
                 contentStyle={{
-                  backgroundColor: '#111111',
-                  border: '1px solid #2A2A2A',
+                  backgroundColor: 'var(--surface)',
+                  border: '1px solid var(--border)',
                   borderRadius: '4px',
                   fontFamily: 'IBM Plex Mono',
                   fontSize: '11px',
-                  color: '#F5F0E8',
+                  color: 'var(--text-1)',
                 }}
                 formatter={(val) => [`+${val}%`, 'QoQ Growth']}
               />
-              <Bar dataKey="growthPct" name="Growth %" fill="#E8E0D0" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="growthPct" name="Growth %" fill="var(--accent)" radius={[2, 2, 0, 0]} />
             </BarChart>
           )}
         </ResponsiveContainer>

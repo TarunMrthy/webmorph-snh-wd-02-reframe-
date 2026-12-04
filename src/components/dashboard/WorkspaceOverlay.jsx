@@ -9,6 +9,7 @@ import LogoMark from '../layout/LogoMark';
 import WorkflowStepper from '../WorkflowStepper';
 import IntentBar from './IntentBar';
 import LayoutEngine from './LayoutEngine';
+import SessionAnalytics from './SessionAnalytics';
 
 export default function WorkspaceOverlay() {
   const navIndexRef = useRef(-1);
@@ -37,6 +38,10 @@ export default function WorkspaceOverlay() {
   const undoMorph = useIntentStore((s) => s.undoMorph);
   const feedbackBiases = useIntentStore((s) => s.feedbackBiases);
   const sendFeedback = useIntentStore((s) => s.sendFeedback);
+  const dateRangePreset = useIntentStore((s) => s.dateRangePreset);
+  const setDateRangePreset = useIntentStore((s) => s.setDateRangePreset);
+  const copyShareLink = useIntentStore((s) => s.copyShareLink);
+  const exportPdfReport = useIntentStore((s) => s.exportPdfReport);
 
   const selectedTx = transactions.find((tx) => tx.id === selectedTxId) || null;
   const activeCauseLabel = selectedCauseKey ? CAUSE_LABELS[selectedCauseKey] || selectedCauseKey : null;
@@ -141,6 +146,33 @@ export default function WorkspaceOverlay() {
                   </div>
                 )}
 
+                <select
+                  aria-label="Workspace date range filter"
+                  value={dateRangePreset}
+                  onChange={(e) => setDateRangePreset(e.target.value)}
+                  className="font-mono-code text-[0.72rem] px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-2)] cursor-pointer"
+                >
+                  <option value="today">Today</option>
+                  <option value="7d">Last 7 days</option>
+                  <option value="30d">Last 30 days</option>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={copyShareLink}
+                  className="font-mono-code text-[0.72rem] px-3 py-1.5 rounded border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text-1)] hover:border-[var(--text-3)] transition-colors cursor-pointer"
+                >
+                  Copy link
+                </button>
+
+                <button
+                  type="button"
+                  onClick={exportPdfReport}
+                  className="font-mono-code text-[0.72rem] px-3 py-1.5 rounded border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text-1)] hover:border-[var(--text-3)] transition-colors cursor-pointer"
+                >
+                  Export PDF
+                </button>
+
                 <button
                   type="button"
                   disabled={undoStack.length === 0}
@@ -228,6 +260,10 @@ export default function WorkspaceOverlay() {
 
             <div className="mt-4">
               <HiddenDock />
+            </div>
+
+            <div className="mt-4 border border-[var(--border)] rounded-[4px] overflow-hidden">
+              <SessionAnalytics />
             </div>
           </div>
         </motion.div>

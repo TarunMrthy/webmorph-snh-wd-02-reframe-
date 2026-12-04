@@ -1,8 +1,10 @@
 import React from 'react';
 import { siteConfig } from '../../config/siteConfig';
+import { useIntentStore } from '../../store/intentStore';
 import LogoMark from './LogoMark';
 
 export default function Footer({ onGoHome, onScrollToDemo, onNavigate }) {
+  const replayOnboardingTour = useIntentStore((s) => s.replayOnboardingTour);
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="max-w-[1280px] mx-auto px-6 pt-10 pb-6">
@@ -110,6 +112,15 @@ export default function Footer({ onGoHome, onScrollToDemo, onNavigate }) {
                 >
                   Live demo
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={replayOnboardingTour}
+                  className="bg-transparent border-none p-0 font-inherit text-[var(--text-3)] hover:text-[var(--text-2)] text-[0.8rem] transition-colors cursor-pointer text-left"
+                >
+                  Replay tour
+                </button>
               </li>
             </ul>
           </div>
