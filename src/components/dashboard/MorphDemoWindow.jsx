@@ -1,5 +1,5 @@
 import React from 'react';
-import { Maximize2, Terminal } from 'lucide-react';
+import { Maximize2, Play, Square, Terminal } from 'lucide-react';
 import { DATE_RANGE_PRESETS } from '../../engine/intentClassifier';
 import { evaluateNextSuggestion, useIntentStore } from '../../store/intentStore';
 import IntentBar from './IntentBar';
@@ -18,6 +18,9 @@ export default function MorphDemoWindow() {
   const copyShareLink = useIntentStore((s) => s.copyShareLink);
   const exportPdfReport = useIntentStore((s) => s.exportPdfReport);
   const submitIntent = useIntentStore((s) => s.submitIntent);
+
+  const autoDemoRunning = useIntentStore((s) => s.autoDemoRunning);
+  const toggleAutoDemo = useIntentStore((s) => s.toggleAutoDemo);
 
   const currentIntent = useIntentStore((s) => s.currentIntent);
   const transactions = useIntentStore((s) => s.transactions);
@@ -87,6 +90,25 @@ export default function MorphDemoWindow() {
               className="bg-[var(--surface)] border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text-1)] font-mono-code text-[0.66rem] px-2 py-1 rounded-[3px] cursor-pointer"
             >
               Export PDF
+            </button>
+
+            <button
+              type="button"
+              id="autoDemoBtn"
+              onClick={toggleAutoDemo}
+              aria-label={autoDemoRunning ? 'Stop automated demo' : 'Launch Auto Demo in full workspace'}
+              className={`inline-flex items-center gap-1.5 font-mono-code text-[0.68rem] font-semibold px-2.5 py-1 rounded-[3px] border cursor-pointer transition-all ${
+                autoDemoRunning
+                  ? 'border-[var(--danger)] text-[var(--danger)] bg-[var(--surface)]'
+                  : 'border-[var(--accent)] bg-[var(--accent)] text-[var(--base)] hover:opacity-90 shadow-[0_0_0_2px_var(--accent-dim)]'
+              }`}
+            >
+              {autoDemoRunning ? (
+                <Square className="w-2.5 h-2.5 fill-current" />
+              ) : (
+                <Play className="w-2.5 h-2.5 fill-current" />
+              )}
+              <span>{autoDemoRunning ? 'Stop demo' : 'Auto Demo'}</span>
             </button>
 
             <button

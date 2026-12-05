@@ -29,6 +29,19 @@ const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChann
 
 let toastTimeoutId = null;
 let highlightTimeoutId = null;
+let autoDemoTimers = [];
+
+export const AUTO_DEMO_SEQUENCE = [
+  { text: "Investigate today's failed transactions", status: 'investigating payment failures' },
+  { text: 'Compare Q3 vs Q4 revenue', status: 'comparing quarterly revenue' },
+  { text: 'Analyze user funnel drop-off', status: 'analyzing user funnel' },
+  { text: 'Show dashboard overview', status: 'returning to overview' },
+];
+
+function clearAutoDemoTimers() {
+  autoDemoTimers.forEach((id) => clearTimeout(id));
+  autoDemoTimers = [];
+}
 
 function readJsonStorage(key, fallback) {
   try {
@@ -159,6 +172,11 @@ export const useIntentStore = create((set, get) => ({
 
   onboardingStep: null,
 
+  autoDemoRunning: false,
+  autoDemoProgress: 0,
+  autoDemoStepIndex: null,
+  autoDemoStatus: '',
+
   transactions: initialTransactions,
   events: initialEvents,
   selectedTxId: null,
@@ -251,12 +269,110 @@ export const useIntentStore = create((set, get) => ({
   },
 
   setWorkspaceOpen: (workspaceOpen) => {
+    if (!workspaceOpen && get().autoDemoRunning) {
+      get().stopAutoDemo({ silent: true });
+    }
     set({ workspaceOpen, notFound: false });
     if (typeof window !== 'undefined' && window.history?.pushState) {
       const targetPath = workspaceOpen ? '/workspace' : '/';
       if (window.location.pathname !== targetPath) {
         window.history.pushState(null, '', targetPath);
       }
+    }
+  },
+
+  stopAutoDemo: ({ silent = false } = {}) => {
+    clearAutoDemoTimers();
+    const wasRunning = get().autoDemoRunning;
+    set({
+      autoDemoRunning: false,
+      autoDemoProgress: 0,
+      autoDemoStepIndex: null,
+      autoDemoStatus: '',
+    });
+    if (!silent && wasRunning) {
+      set({ queryInput: '' });
+      get().showToast('Demo stopped — try it yourself.', 'success');
+    }
+  },
+
+  startAutoDemo: () => {
+    clearAutoDemoTimers();
+    get().setWorkspaceOpen(true);
+    set({
+      autoDemoRunning: true,
+      autoDemoProgress: 0,
+      autoDemoStepIndex: null,
+      autoDemoStatus: 'starting demo...',
+      queryInput: '',
+      comparisonState: null,
+      queryAnswer: null,
+    });
+    get().showToast('Auto demo starting in full workspace...', 'success');
+
+    const runStep = (index) => {
+      if (!get().autoDemoRunning) return;
+      if (index >= AUTO_DEMO_SEQUENCE.length) {
+        clearAutoDemoTimers();
+        set({
+          autoDemoRunning: false,
+          autoDemoStepIndex: null,
+          autoDemoProgress: 100,
+          autoDemoStatus: 'demo complete — try it yourself',
+          queryInput: '',
+        });
+        get().showToast('Demo complete. Now you try it.', 'success');
+        const resetId = setTimeout(() => {
+          if (!get().autoDemoRunning) {
+            set({ autoDemoProgress: 0, autoDemoStatus: '' });
+          }
+        }, 1600);
+        autoDemoTimers.push(resetId);
+        return;
+      }
+
+      const step = AUTO_DEMO_SEQUENCE[index];
+      set({
+        autoDemoStepIndex: index + 1,
+        autoDemoProgress: (index / AUTO_DEMO_SEQUENCE.length) * 100,
+        autoDemoStatus: step.status,
+        queryInput: '',
+      });
+
+      let charIdx = 0;
+      const typeNext = () => {
+        if (!get().autoDemoRunning) return;
+        if (charIdx < step.text.length) {
+          charIdx += 1;
+          set({ queryInput: step.text.slice(0, charIdx) });
+          autoDemoTimers.push(setTimeout(typeNext, 42));
+        } else {
+          const fireId = setTimeout(() => {
+            if (!get().autoDemoRunning) return;
+            get().submitIntent(step.text, { pushHistory: false, fromAutoDemo: true });
+            const nextId = setTimeout(() => {
+              if (get().autoDemoRunning) runStep(index + 1);
+            }, 2800);
+            autoDemoTimers.push(nextId);
+          }, 480);
+          autoDemoTimers.push(fireId);
+        }
+      };
+      typeNext();
+    };
+
+    autoDemoTimers.push(
+      setTimeout(() => {
+        if (get().autoDemoRunning) runStep(0);
+      }, 650)
+    );
+  },
+
+  toggleAutoDemo: () => {
+    if (get().autoDemoRunning) {
+      get().stopAutoDemo();
+    } else {
+      get().startAutoDemo();
     }
   },
 
@@ -518,7 +634,11 @@ export const useIntentStore = create((set, get) => ({
       recordUndo = true,
       skipHash = false,
       fromSync = false,
+      fromAutoDemo = false,
     } = options;
+    if (!fromAutoDemo && get().autoDemoRunning) {
+      get().stopAutoDemo({ silent: true });
+    }
     const state = get();
     const raw = typeof explicitQuery === 'string' ? explicitQuery : state.queryInput;
     const trimmed = raw.trim();

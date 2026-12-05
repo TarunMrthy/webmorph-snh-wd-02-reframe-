@@ -574,6 +574,72 @@
       cursor: not-allowed;
     }
 
+    .auto-demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: var(--btn-ink);
+      border-color: var(--accent-border);
+      font-weight: 600;
+      box-shadow: 0 0 0 2px var(--accent-dim);
+      transition: opacity 0.12s, color 0.12s, border-color 0.12s, background 0.12s;
+    }
+
+    .auto-demo-btn:hover {
+      opacity: 0.9;
+      color: var(--btn-ink);
+      border-color: var(--accent-border);
+    }
+
+    .auto-demo-btn.running {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: var(--danger);
+      box-shadow: none;
+    }
+
+    .hero-demo.fullscreen-demo {
+      position: fixed;
+      inset: 16px;
+      z-index: 250;
+      min-height: calc(100vh - 32px);
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+    }
+
+    .exit-workspace-btn {
+      display: none;
+    }
+
+    .hero-demo.fullscreen-demo .exit-workspace-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .demo-progress {
+      height: 2px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .morph-step-indicator {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-3);
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
     /* ─── INTENT BAR + AUTOCOMPLETE ─── */
     .intent-controls-bar {
       padding: 10px 14px 0;
@@ -1865,6 +1931,7 @@
       .mobile-menu,
       .hero-sticky,
       .demo-topbar,
+      .demo-progress,
       .intent-controls-bar,
       .intent-bar-wrap,
       .confidence-row,
@@ -1983,8 +2050,12 @@
       <h1>Interfaces that<br><em>restructure</em><br>around intent.</h1>
       <p class="hero-sub">Type what you need to accomplish. Reframe interprets your goal and rebuilds the entire dashboard around it — no clicking through menus, no hunting for data.</p>
       <div class="hero-actions">
-        <button type="button" class="btn-primary" onclick="scrollToDemo()">Try the live demo</button>
-        <a href="#how-it-works" class="btn-secondary">See how it works</a>
+        <button type="button" class="btn-primary" onclick="startGuidedAutoDemo()" style="display:inline-flex;align-items:center;gap:8px;">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="2,1 9,5 2,9"/></svg>
+          <span>Auto Demo</span>
+        </button>
+        <button type="button" class="btn-secondary" onclick="scrollToDemo()">Try live demo</button>
+        <a href="#how-it-works" class="btn-secondary">How it works</a>
       </div>
       <div class="hero-stats" aria-label="Key metrics">
         <div>
@@ -2033,7 +2104,18 @@
             <option value="30d" selected>Last 30 days</option>
           </select>
           <button type="button" id="exportPdfBtn" class="topbar-btn" onclick="exportPdfReport()">Export PDF</button>
+          <button type="button" id="autoDemoBtn" class="topbar-btn auto-demo-btn" onclick="toggleGuidedAutoDemo()" aria-label="Run interactive Auto Demo">
+            <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
+              <polygon points="2,1 9,5 2,9" id="autoDemoIconShape"/>
+            </svg>
+            <span id="autoDemoBtnLabel">Auto Demo</span>
+          </button>
+          <button type="button" id="exitWorkspaceBtn" class="topbar-btn exit-workspace-btn" onclick="exitFullscreenWorkspace()" aria-label="Exit full workspace">Exit</button>
         </div>
+      </div>
+
+      <div class="demo-progress" aria-hidden="true">
+        <div class="demo-progress-fill" id="demoProgressFill"></div>
       </div>
 
       <div class="intent-controls-bar">
@@ -2127,6 +2209,7 @@
       <div class="morph-status" id="morphStatus">
         <div class="morph-pulse"></div>
         <span id="morphLabel">overview · last 30 days · showing all panels</span>
+        <span class="morph-step-indicator" id="demoStepIndicator"></span>
       </div>
       <div class="next-suggestion-strip" id="nextSuggestionStrip" style="display:none;">
         <span>Next:</span>
@@ -3372,7 +3455,10 @@
   }
 
   function handleIntent(opts) {
-    stopAutoDemo();
+    if (!opts || !opts.fromGuidedDemo) {
+      stopAutoDemo();
+      stopGuidedAutoDemo(true);
+    }
     closeAutocomplete();
     const input = document.getElementById('intentInput');
     const runBtn = document.getElementById('runIntentBtn');
@@ -3405,12 +3491,163 @@
 
   function setIntent(text, btnEl) {
     stopAutoDemo();
+    stopGuidedAutoDemo(true);
     if (btnEl) {
       btnEl.classList.add('is-pressed');
       setTimeout(function () { btnEl.classList.remove('is-pressed'); }, 100);
     }
     document.getElementById('intentInput').value = text;
     handleIntent();
+  }
+
+  const GUIDED_DEMO_SEQUENCE = [
+    { text: "Investigate today's failed transactions", status: 'investigating payment failures' },
+    { text: 'Compare Q3 vs Q4 revenue', status: 'comparing quarterly revenue' },
+    { text: 'Analyze user funnel drop-off', status: 'analyzing user funnel' },
+    { text: 'Show dashboard overview', status: 'returning to overview' }
+  ];
+
+  let guidedDemoRunning = false;
+  let guidedDemoTimers = [];
+
+  function resetGuidedDemoUI() {
+    const btn = document.getElementById('autoDemoBtn');
+    const lbl = document.getElementById('autoDemoBtnLabel');
+    const shape = document.getElementById('autoDemoIconShape');
+    if (btn) btn.classList.remove('running');
+    if (lbl) lbl.textContent = 'Auto Demo';
+    if (shape) shape.setAttribute('points', '2,1 9,5 2,9');
+    document.removeEventListener('keydown', guidedUserInterrupt);
+  }
+
+  function clearGuidedTimers() {
+    guidedDemoTimers.forEach(function (t) { clearTimeout(t); });
+    guidedDemoTimers = [];
+  }
+
+  function guidedUserInterrupt() {
+    if (guidedDemoRunning) stopGuidedAutoDemo(false);
+  }
+
+  function typeWriterToIntent(text, callback) {
+    const input = document.getElementById('intentInput');
+    if (!input) return;
+    input.value = '';
+    let i = 0;
+
+    function typeNext() {
+      if (!guidedDemoRunning) return;
+      if (i < text.length) {
+        input.value += text.charAt(i);
+        i += 1;
+        guidedDemoTimers.push(setTimeout(typeNext, 42));
+      } else {
+        guidedDemoTimers.push(setTimeout(function () {
+          if (guidedDemoRunning && callback) callback();
+        }, 500));
+      }
+    }
+
+    typeNext();
+  }
+
+  function runGuidedDemoStep(index) {
+    if (!guidedDemoRunning || index >= GUIDED_DEMO_SEQUENCE.length) {
+      endGuidedAutoDemo();
+      return;
+    }
+
+    const step = GUIDED_DEMO_SEQUENCE[index];
+    const progressFill = document.getElementById('demoProgressFill');
+    const stepIndicator = document.getElementById('demoStepIndicator');
+    const morphLabel = document.getElementById('morphLabel');
+
+    if (progressFill) progressFill.style.width = ((index / GUIDED_DEMO_SEQUENCE.length) * 100) + '%';
+    if (morphLabel) morphLabel.textContent = step.status;
+    if (stepIndicator) stepIndicator.textContent = (index + 1) + ' / ' + GUIDED_DEMO_SEQUENCE.length;
+
+    typeWriterToIntent(step.text, function () {
+      if (!guidedDemoRunning) return;
+      handleIntent({ fromGuidedDemo: true, immediate: true });
+      guidedDemoTimers.push(setTimeout(function () {
+        if (guidedDemoRunning) runGuidedDemoStep(index + 1);
+      }, 2800));
+    });
+  }
+
+  function exitFullscreenWorkspace() {
+    stopGuidedAutoDemo(true);
+    const demoEl = document.getElementById('demo');
+    if (demoEl) demoEl.classList.remove('fullscreen-demo');
+  }
+
+  function startGuidedAutoDemo() {
+    stopAutoDemo();
+    clearGuidedTimers();
+    guidedDemoRunning = true;
+
+    const btn = document.getElementById('autoDemoBtn');
+    const lbl = document.getElementById('autoDemoBtnLabel');
+    const shape = document.getElementById('autoDemoIconShape');
+    const input = document.getElementById('intentInput');
+    const demoEl = document.getElementById('demo');
+
+    if (demoEl) demoEl.classList.add('fullscreen-demo');
+    if (btn) btn.classList.add('running');
+    if (lbl) lbl.textContent = 'Stop demo';
+    if (shape) shape.setAttribute('points', '2,2 8,2 8,8 2,8');
+    if (input) input.value = '';
+
+    showToast('Auto demo starting in full workspace...', 'success');
+
+    guidedDemoTimers.push(setTimeout(function () {
+      if (guidedDemoRunning) runGuidedDemoStep(0);
+    }, 650));
+
+    document.addEventListener('keydown', guidedUserInterrupt, { once: true });
+  }
+
+  function stopGuidedAutoDemo(silent) {
+    if (!guidedDemoRunning) return;
+    guidedDemoRunning = false;
+    clearGuidedTimers();
+    resetGuidedDemoUI();
+    const progressFill = document.getElementById('demoProgressFill');
+    const stepIndicator = document.getElementById('demoStepIndicator');
+    if (progressFill) progressFill.style.width = '0%';
+    if (stepIndicator) stepIndicator.textContent = '';
+    if (!silent) {
+      const input = document.getElementById('intentInput');
+      if (input) input.value = '';
+      showToast('Demo stopped — try it yourself.', 'success');
+    }
+  }
+
+  function endGuidedAutoDemo() {
+    guidedDemoRunning = false;
+    clearGuidedTimers();
+    const progressFill = document.getElementById('demoProgressFill');
+    const stepIndicator = document.getElementById('demoStepIndicator');
+    const morphLabel = document.getElementById('morphLabel');
+    if (progressFill) progressFill.style.width = '100%';
+    if (morphLabel) morphLabel.textContent = 'demo complete — try it yourself';
+    if (stepIndicator) stepIndicator.textContent = '';
+    setTimeout(function () {
+      const pf = document.getElementById('demoProgressFill');
+      if (pf && !guidedDemoRunning) pf.style.width = '0%';
+    }, 1500);
+    resetGuidedDemoUI();
+    const input = document.getElementById('intentInput');
+    if (input) input.value = '';
+    showToast('Demo complete. Now you try it.', 'success');
+  }
+
+  function toggleGuidedAutoDemo() {
+    if (guidedDemoRunning) {
+      stopGuidedAutoDemo(false);
+    } else {
+      startGuidedAutoDemo();
+    }
   }
 
   let copyResetTimer = null;

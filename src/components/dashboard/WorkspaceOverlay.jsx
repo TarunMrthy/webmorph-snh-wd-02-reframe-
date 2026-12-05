@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Eye, Filter, RotateCcw, Terminal, Undo2, X } from 'lucide-react';
+import { Eye, Filter, Play, RotateCcw, Square, Terminal, Undo2, X } from 'lucide-react';
+import { AUTO_DEMO_SEQUENCE, useIntentStore } from '../../store/intentStore';
 import { siteConfig } from '../../config/siteConfig';
 import { CAUSE_LABELS } from '../../data/mockData';
-import { useIntentStore } from '../../store/intentStore';
 import HiddenDock from '../HiddenDock';
 import LogoMark from '../layout/LogoMark';
 import WorkflowStepper from '../WorkflowStepper';
@@ -42,6 +42,12 @@ export default function WorkspaceOverlay() {
   const setDateRangePreset = useIntentStore((s) => s.setDateRangePreset);
   const copyShareLink = useIntentStore((s) => s.copyShareLink);
   const exportPdfReport = useIntentStore((s) => s.exportPdfReport);
+  const autoDemoRunning = useIntentStore((s) => s.autoDemoRunning);
+  const autoDemoProgress = useIntentStore((s) => s.autoDemoProgress);
+  const autoDemoStepIndex = useIntentStore((s) => s.autoDemoStepIndex);
+  const autoDemoStatus = useIntentStore((s) => s.autoDemoStatus);
+  const toggleAutoDemo = useIntentStore((s) => s.toggleAutoDemo);
+  const stopAutoDemo = useIntentStore((s) => s.stopAutoDemo);
 
   const selectedTx = transactions.find((tx) => tx.id === selectedTxId) || null;
   const activeCauseLabel = selectedCauseKey ? CAUSE_LABELS[selectedCauseKey] || selectedCauseKey : null;
@@ -54,6 +60,11 @@ export default function WorkspaceOverlay() {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setWorkspaceOpen(false);
+        return;
+      }
+
+      if (autoDemoRunning) {
+        stopAutoDemo();
         return;
       }
 
@@ -83,7 +94,16 @@ export default function WorkspaceOverlay() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [workspaceOpen, setWorkspaceOpen, order, layout, focusWidgetById, undoMorph]);
+  }, [
+    workspaceOpen,
+    setWorkspaceOpen,
+    order,
+    layout,
+    focusWidgetById,
+    undoMorph,
+    autoDemoRunning,
+    stopAutoDemo,
+  ]);
 
   return (
     <AnimatePresence>
@@ -104,7 +124,14 @@ export default function WorkspaceOverlay() {
             {a11yAnnouncement}
           </div>
 
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-5 min-h-screen flex flex-col">
+          <div
+            onPointerDown={(e) => {
+              if (autoDemoRunning && !e.target.closest('#wsAutoDemoBtn')) {
+                stopAutoDemo();
+              }
+            }}
+            className="max-w-[1280px] mx-auto px-4 sm:px-6 py-5 min-h-screen flex flex-col"
+          >
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border)] flex-wrap">
               <div className="flex items-center gap-3">
                 <LogoMark />
@@ -175,6 +202,24 @@ export default function WorkspaceOverlay() {
 
                 <button
                   type="button"
+                  id="wsAutoDemoBtn"
+                  onClick={toggleAutoDemo}
+                  className={`inline-flex items-center gap-1.5 font-mono-code text-[0.72rem] font-semibold px-3 py-1.5 rounded border cursor-pointer transition-all ${
+                    autoDemoRunning
+                      ? 'border-[var(--danger)] text-[var(--danger)] bg-[var(--surface)]'
+                      : 'border-[var(--accent)] bg-[var(--accent)] text-[var(--base)] hover:opacity-90 shadow-[0_0_0_2px_var(--accent-dim)]'
+                  }`}
+                >
+                  {autoDemoRunning ? (
+                    <Square className="w-3 h-3 fill-current" />
+                  ) : (
+                    <Play className="w-3 h-3 fill-current" />
+                  )}
+                  <span>{autoDemoRunning ? 'Stop demo' : 'Auto Demo'}</span>
+                </button>
+
+                <button
+                  type="button"
                   disabled={undoStack.length === 0}
                   onClick={undoMorph}
                   title="Undo last morph (Ctrl+Z)"
@@ -234,19 +279,37 @@ export default function WorkspaceOverlay() {
               </div>
             </div>
 
-            <div className="mt-5 bg-[var(--surface)] border border-[var(--border)] rounded-[6px] p-4">
-              <IntentBar />
-              <div className="pt-2 border-t border-[var(--border-2)] flex flex-wrap items-center justify-between gap-2 font-mono-code text-[0.68rem] text-[var(--text-3)]">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-[6px] h-[6px] rounded-full bg-[var(--accent)] animate-pulse shrink-0" />
-                  <span className="text-[var(--text-2)]">{intentLabel}</span>
-                  <span className="hidden md:inline text-[var(--text-3)] truncate">
-                    — {reasoning}
+            <div className="mt-5 bg-[var(--surface)] border border-[var(--border)] rounded-[6px] overflow-hidden">
+              <div className="h-[2px] bg-[var(--border)] relative overflow-hidden" aria-hidden="true">
+                <div
+                  className="h-full bg-[var(--accent)] transition-[width] duration-300 ease-out"
+                  style={{ width: `${autoDemoProgress}%` }}
+                />
+              </div>
+              <div className="p-4">
+                <IntentBar />
+                <div className="pt-2 border-t border-[var(--border-2)] flex flex-wrap items-center justify-between gap-2 font-mono-code text-[0.68rem] text-[var(--text-3)]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`w-[6px] h-[6px] rounded-full animate-pulse shrink-0 ${
+                        autoDemoRunning ? 'bg-[var(--success)]' : 'bg-[var(--accent)]'
+                      }`}
+                    />
+                    <span className="text-[var(--text-2)]">
+                      {autoDemoStatus || intentLabel}
+                    </span>
+                    {!autoDemoStatus && (
+                      <span className="hidden md:inline text-[var(--text-3)] truncate">
+                        — {reasoning}
+                      </span>
+                    )}
+                  </div>
+                  <span className="shrink-0">
+                    {autoDemoStepIndex !== null
+                      ? `Step ${autoDemoStepIndex} / ${AUTO_DEMO_SEQUENCE.length}`
+                      : `${engine} · ${latencyMs}ms · ${Math.round(confidence * 100)}% confidence`}
                   </span>
                 </div>
-                <span className="shrink-0">
-                  {engine} · {latencyMs}ms · {Math.round(confidence * 100)}% confidence
-                </span>
               </div>
             </div>
 
