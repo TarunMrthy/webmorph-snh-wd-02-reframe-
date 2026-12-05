@@ -17,7 +17,7 @@ Type *"investigate today's failed transactions"* and the dashboard immediately p
 
 ## Live Demo
 
-🔗 https://reframe-j27dajfvy-none-72bb.vercel.app
+https://reframe-sooty.vercel.app
 
 ---
 
