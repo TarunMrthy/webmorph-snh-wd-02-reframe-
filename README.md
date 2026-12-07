@@ -251,7 +251,7 @@ reframe/
 | Submitted by | Tarun E |
 | Institution | MVJ College of Engineering, Bengaluru |
 | Degree | B.E. Computer Science and Engineering (2023–2027) |
-| Submission deadline | 6 December 2026 |
+| Submission deadline | 8 December 2026 |
 
 ---
 
