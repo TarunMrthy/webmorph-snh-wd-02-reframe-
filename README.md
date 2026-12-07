@@ -23,7 +23,7 @@ https://reframe-sooty.vercel.app
 
 ## Demo Video
 
-▶ **[Watch on Loom](#)** — 3 minute walkthrough of all core features
+https://www.loom.com/share/d50cade6a64f4846bebce0a18ff4479b — 3 minute walkthrough of all core features
 
 ---
 
